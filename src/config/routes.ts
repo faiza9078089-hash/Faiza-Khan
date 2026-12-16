@@ -8,6 +8,40 @@ export const BLOG_SLUGS = [
 ] as const;
 export type RouteBlogSlug = (typeof BLOG_SLUGS)[number];
 
+export const INDEXABLE_CANONICAL_PATHS: readonly string[] = [
+  '/',
+  '/about',
+  '/learn',
+  ...STITCH_IDS.map((id) => `/learn/${id}`),
+  '/blog',
+  ...BLOG_SLUGS.map((slug) => `/blog/${slug}`),
+];
+
+/**
+ * Normalizes a configured origin string into a clean HTTPS non-www origin
+ * without a trailing slash (e.g. "http://www.example.com/" -> "https://example.com").
+ */
+export function normalizeCanonicalOrigin(rawUrl: string): string | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed === 'MY_APP_URL') {
+    return null;
+  }
+  try {
+    const withScheme = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+    const parsed = new URL(withScheme);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return null;
+    }
+    const hostname = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+    const portPart = parsed.port ? `:${parsed.port}` : '';
+    return `https://${hostname}${portPart}`;
+  } catch {
+    return null;
+  }
+}
+
 export type PageView =
   | 'home'
   | 'learn'

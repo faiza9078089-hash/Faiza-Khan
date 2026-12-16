@@ -30,6 +30,9 @@ export default defineConfig(() => {
           if (fs.existsSync(builtIndex)) {
             const indexHtml = fs.readFileSync(builtIndex, 'utf-8');
             const notFoundHtml = indexHtml
+              .replace(/\s*<link\b[^>]*rel=["']canonical["'][^>]*\/?>/gi, '')
+              .replace(/\s*<meta\b[^>]*property=["']og:url["'][^>]*\/?>/gi, '')
+              .replace(/\s*<meta\b[^>]*name=["']robots["'][^>]*\/?>/gi, '')
               .replace(
                 /<title>[\s\S]*?<\/title>/i,
                 '<title>Page Not Found (404) — Loop &amp; Learn</title>'

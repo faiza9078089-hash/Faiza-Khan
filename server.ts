@@ -4,7 +4,12 @@ import type { Express, NextFunction, Request, Response } from 'express';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveRoute, type RouteMeta } from './src/config/routes.ts';
+import {
+  INDEXABLE_CANONICAL_PATHS,
+  normalizeCanonicalOrigin,
+  resolveRoute,
+  type RouteMeta,
+} from './src/config/routes.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,18 +26,30 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
-function getSafeOrigin(req: Request): string {
-  const configured = process.env.APP_URL;
-  if (configured && /^https?:\/\/[a-zA-Z0-9.-]+(?::\d+)?\/?$/.test(configured)) {
-    return configured.replace(/\/+$/, '');
-  }
+function getSafeRequestHost(req: Request): string {
+  const rawHost = (
+    req.get('x-forwarded-host') ??
+    req.get('host') ??
+    'localhost:3000'
+  )
+    .split(',')[0]
+    .trim();
+  return /^[a-zA-Z0-9.-]+(?::\d+)?$/.test(rawHost) ? rawHost : 'localhost:3000';
+}
 
-  const rawHost = req.get('host') ?? 'localhost:3000';
-  const safeHost = /^[a-zA-Z0-9.-]+(?::\d+)?$/.test(rawHost)
-    ? rawHost
-    : 'localhost:3000';
-  const proto = req.protocol === 'https' ? 'https' : 'http';
-  return `${proto}://${safeHost}`;
+function getCanonicalOrigin(req: Request): string {
+  const fromSiteUrl = process.env.SITE_URL
+    ? normalizeCanonicalOrigin(process.env.SITE_URL)
+    : null;
+  if (fromSiteUrl) return fromSiteUrl;
+
+  const fromAppUrl = process.env.APP_URL
+    ? normalizeCanonicalOrigin(process.env.APP_URL)
+    : null;
+  if (fromAppUrl) return fromAppUrl;
+
+  const requestHost = getSafeRequestHost(req);
+  return normalizeCanonicalOrigin(requestHost) ?? 'https://localhost:3000';
 }
 
 function injectRouteHeadMeta(
@@ -45,7 +62,11 @@ function injectRouteHeadMeta(
   const safeKeywords = escapeHtml(meta.keywords);
   const safeCanonical = canonicalUrl ? escapeHtml(canonicalUrl) : null;
 
+  // Strip any pre-existing canonical, og:url, or robots tags to guarantee zero duplicates
   let output = html
+    .replace(/\s*<link\b[^>]*rel=["']canonical["'][^>]*\/?>/gi, '')
+    .replace(/\s*<meta\b[^>]*property=["']og:url["'][^>]*\/?>/gi, '')
+    .replace(/\s*<meta\b[^>]*name=["']robots["'][^>]*\/?>/gi, '')
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
     .replace(
       /<meta\s+name="description"[\s\S]*?\/?>/i,
@@ -77,7 +98,10 @@ function injectRouteHeadMeta(
     extraHeadTags.push(
       `<meta name="robots" content="${escapeHtml(meta.robots)}" />`
     );
+  } else {
+    extraHeadTags.push(`<meta name="robots" content="index, follow" />`);
   }
+
   if (safeCanonical) {
     extraHeadTags.push(`<link rel="canonical" href="${safeCanonical}" />`);
     extraHeadTags.push(
@@ -244,11 +268,44 @@ export async function createServerApp(options?: {
     });
   }
 
+  // Serve robots.txt and sitemap.xml aligned with canonical HTTPS URLs
+  app.get('/robots.txt', (req: Request, res: Response) => {
+    const origin = getCanonicalOrigin(req);
+    const body = [
+      'User-agent: *',
+      'Allow: /',
+      '',
+      `Sitemap: ${origin}/sitemap.xml`,
+      '',
+    ].join('\n');
+    res.status(200).type('text/plain; charset=utf-8').send(body);
+  });
+
+  app.get('/sitemap.xml', (req: Request, res: Response) => {
+    const origin = getCanonicalOrigin(req);
+    const urls = INDEXABLE_CANONICAL_PATHS.map(
+      (p) =>
+        `  <url>\n    <loc>${escapeHtml(`${origin}${p}`)}</loc>\n  </url>`
+    ).join('\n');
+    const xml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      urls,
+      '</urlset>',
+      '',
+    ].join('\n');
+    res.status(200).type('application/xml; charset=utf-8').send(xml);
+  });
+
   // Page router with real HTTP status codes (200, 301, 302, 404, 410)
   app.use(async (req: Request, res: Response, next: NextFunction) => {
     try {
       if (req.method !== 'GET' && req.method !== 'HEAD') {
-        res.status(405).set('Allow', 'GET, HEAD').type('text/plain').send('Method Not Allowed');
+        res
+          .status(405)
+          .set('Allow', 'GET, HEAD')
+          .type('text/plain')
+          .send('Method Not Allowed');
         return;
       }
 
@@ -267,6 +324,38 @@ export async function createServerApp(options?: {
 
       const resolved = resolveRoute(pathname);
 
+      // Single-hop canonical HTTPS + non-www redirect for non-localhost hosts
+      const rawHost = getSafeRequestHost(req);
+      const hostnameOnly = rawHost.split(':')[0].toLowerCase();
+      const isLocalhost =
+        hostnameOnly === 'localhost' || hostnameOnly === '127.0.0.1';
+      const forwardedProto = (req.get('x-forwarded-proto') ?? req.protocol)
+        .split(',')[0]
+        .trim()
+        .toLowerCase();
+      const isPlainHttp = forwardedProto === 'http';
+      const hasWwwPrefix = hostnameOnly.startsWith('www.');
+
+      if (!isLocalhost && (isPlainHttp || hasWwwPrefix)) {
+        const targetOrigin =
+          normalizeCanonicalOrigin(rawHost) ?? getCanonicalOrigin(req);
+        if (resolved.status === 301) {
+          res.redirect(301, `${targetOrigin}${resolved.location}`);
+          return;
+        }
+        if (resolved.status === 302) {
+          res.redirect(302, `${targetOrigin}${resolved.location}`);
+          return;
+        }
+        if (resolved.status === 200) {
+          res.redirect(301, `${targetOrigin}${resolved.canonicalPath}`);
+          return;
+        }
+        const safeFallbackPath = `/${pathname.replace(/^\/+/, '')}`;
+        res.redirect(301, `${targetOrigin}${safeFallbackPath}`);
+        return;
+      }
+
       if (resolved.status === 301) {
         res.redirect(301, resolved.location);
         return;
@@ -278,7 +367,7 @@ export async function createServerApp(options?: {
       }
 
       const templateHtml = await fs.readFile(rootIndexPath, 'utf-8');
-      const origin = getSafeOrigin(req);
+      const origin = getCanonicalOrigin(req);
 
       let enrichedHtml: string;
       if (resolved.status === 200) {

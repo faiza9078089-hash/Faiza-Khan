@@ -8,6 +8,7 @@ import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import {
   GoneRouteEntry,
+  normalizeCanonicalOrigin,
   PageView,
   resolveRoute,
   RouteBlogSlug,
@@ -161,6 +162,28 @@ function buildPageUrl(
   }
 }
 
+function resolveClientCanonicalOrigin(): string {
+  const envSiteUrl = import.meta.env.VITE_SITE_URL as string | undefined;
+  if (envSiteUrl) {
+    const normalizedEnv = normalizeCanonicalOrigin(envSiteUrl);
+    if (normalizedEnv) return normalizedEnv;
+  }
+
+  const serverCanonicalHref = document
+    .querySelector('link[rel="canonical"]')
+    ?.getAttribute('href');
+  if (serverCanonicalHref) {
+    const normalizedServer = normalizeCanonicalOrigin(serverCanonicalHref);
+    if (normalizedServer) return normalizedServer;
+  }
+
+  return (
+    normalizeCanonicalOrigin(window.location.origin) ?? 'https://localhost'
+  );
+}
+
+const CLIENT_CANONICAL_ORIGIN = resolveClientCanonicalOrigin();
+
 export default function App() {
   const [routeState, setRouteState] = useState<ActiveRouteState>(() =>
     parseBrowserRoute()
@@ -258,8 +281,13 @@ export default function App() {
     setMeta('name', 'twitter:description', meta.description);
 
     if (status === 200) {
-      const canonicalUrl = `${window.location.origin}${canonicalPath}`;
-      let canonicalEl = document.querySelector('link[rel="canonical"]');
+      const canonicalUrl = `${CLIENT_CANONICAL_ORIGIN}${canonicalPath}`;
+      const existingCanonicals = Array.from(
+        document.querySelectorAll('link[rel="canonical"]')
+      );
+      existingCanonicals.slice(1).forEach((el) => el.remove());
+
+      let canonicalEl = existingCanonicals[0];
       if (!canonicalEl) {
         canonicalEl = document.createElement('link');
         canonicalEl.setAttribute('rel', 'canonical');
@@ -267,10 +295,11 @@ export default function App() {
       }
       canonicalEl.setAttribute('href', canonicalUrl);
       setMeta('property', 'og:url', canonicalUrl);
-      removeMeta('name', 'robots');
+      setMeta('name', 'robots', 'index, follow');
     } else {
-      const canonicalEl = document.querySelector('link[rel="canonical"]');
-      if (canonicalEl) canonicalEl.remove();
+      document
+        .querySelectorAll('link[rel="canonical"]')
+        .forEach((el) => el.remove());
       removeMeta('property', 'og:url');
       setMeta('name', 'robots', meta.robots ?? 'noindex, follow');
     }
