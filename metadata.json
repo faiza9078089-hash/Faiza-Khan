@@ -1,0 +1,6 @@
+{
+  "name": "Loop & Learn",
+  "description": "A beginner-friendly guide to basic crochet stitches, abbreviations, and step-by-step visual tutorials.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

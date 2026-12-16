@@ -1,0 +1,218 @@
+import { ArrowRight, BookOpen, Eye, Type } from 'lucide-react';
+import {
+  HeroCrochetComposition,
+  IntroCrochetIllustration,
+} from '../components/CrochetIllustrations';
+import { PageView } from '../components/Navbar';
+import { StitchCard } from '../components/StitchCard';
+import { STITCHES, StitchId } from '../data/crochetData';
+
+interface HomePageProps {
+  onNavigate: (
+    page: PageView,
+    options?: { stitchId?: StitchId; sectionId?: string }
+  ) => void;
+}
+
+export function HomePage({ onNavigate }: HomePageProps) {
+  const scrollToBasics = () => {
+    const el = document.getElementById('basics-grid');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  return (
+    <div className="animate-gentle-in">
+      {/* Section 2: Hero Section */}
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="flex flex-col justify-center lg:col-span-6">
+            <p className="text-sm font-semibold text-[#7A5450]">
+              Beginner Crochet Guide · US Terminology
+            </p>
+            <h1 className="mt-3 font-display text-4xl leading-[1.12] tracking-tight text-[#51443D] sm:text-5xl lg:text-[3.5rem]">
+              Your first loop starts here.
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#51443D]/85 sm:text-lg">
+              New to crochet? Don&apos;t worry! Learn the basic stitches, understand
+              crochet abbreviations and start creating something beautiful, one
+              stitch at a time.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => onNavigate('learn', { stitchId: 'ch' })}
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-6 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>Start Learning</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={scrollToBasics}
+                className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[#51443D]/25 bg-white px-6 py-3 text-base font-semibold text-[#51443D] transition-colors hover:border-[#51443D]/50 hover:bg-[#F7EFE7] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Explore the Stitches
+              </button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <HeroCrochetComposition />
+          </div>
+        </div>
+      </section>
+
+      {/* Section 3: Introduction */}
+      <section className="border-y border-[#51443D]/10 bg-[#DCD4EF]/35 py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-6">
+              <IntroCrochetIllustration />
+            </div>
+
+            <div className="lg:col-span-6">
+              <h2 className="font-display text-3xl leading-tight text-[#51443D] sm:text-4xl">
+                So, what exactly is crochet?
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-[#51443D]/85 sm:text-lg">
+                Crochet is a creative craft where you use a hook and yarn to make
+                fabric, accessories and all kinds of handmade creations. It might
+                look complicated at first, but every beautiful crochet project
+                starts with a few simple stitches.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-[#51443D]/80">
+                Unlike knitting, which uses two needles and holds lots of live
+                loops at once, crochet uses just one hook and one active loop at
+                a time—making it forgiving, relaxing, and easy to pick up.
+              </p>
+
+              <div className="mt-7">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('learn')}
+                  className="inline-flex min-h-[44px] items-center gap-2 font-semibold text-[#51443D] underline decoration-[#E8B7B2] decoration-2 underline-offset-8 transition-colors hover:text-[#7A5450] cursor-pointer"
+                >
+                  <span>Visit the Crochet Stitch Guide</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 4: Start With the Basics */}
+      <section
+        id="basics-grid"
+        className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+      >
+        <div className="max-w-2xl">
+          <h2 className="font-display text-3xl leading-tight text-[#51443D] sm:text-4xl">
+            Let&apos;s learn the basics!
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-[#51443D]/80 sm:text-lg">
+            Every crochet project begins with understanding a few essential
+            stitches. Let&apos;s start with the ones you&apos;ll see most often.
+          </p>
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {STITCHES.map((stitch) => (
+            <StitchCard
+              key={stitch.id}
+              stitch={stitch}
+              actionLabel="Learn More"
+              onSelect={(stitchId) =>
+                onNavigate('learn', { stitchId, sectionId: 'stitch-detail' })
+              }
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Section 5: How It Works */}
+      <section className="border-t border-[#51443D]/10 bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-3xl leading-tight text-[#51443D] sm:text-4xl">
+              Learning crochet is easier than you think.
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-[#51443D]/80">
+              No complicated jargon—just three calm steps whenever you meet a new
+              stitch in a pattern.
+            </p>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="rounded-2xl border border-[#51443D]/10 bg-[#FFF9F2] p-6">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E8B7B2]/45 text-[#51443D]">
+                <BookOpen className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="mt-5 font-display text-2xl text-[#51443D]">
+                01. Pick a stitch
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#51443D]/80">
+                Choose a stitch you want to understand, starting from your very
+                first foundation chain or jumping straight to taller stitches.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#51443D]/10 bg-[#FFF9F2] p-6">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#DCD4EF]/70 text-[#51443D]">
+                <Type className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="mt-5 font-display text-2xl text-[#51443D]">
+                02. Learn its abbreviation
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#51443D]/80">
+                Understand what short pattern letters like <span className="font-mono font-semibold">sc</span>,{' '}
+                <span className="font-mono font-semibold">hdc</span>, and{' '}
+                <span className="font-mono font-semibold">dc</span> actually stand for.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#51443D]/10 bg-[#FFF9F2] p-6">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#B9C7B0]/55 text-[#51443D]">
+                <Eye className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="mt-5 font-display text-2xl text-[#51443D]">
+                03. See how it&apos;s made
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#51443D]/80">
+                Follow the clear stitch photos, loop diagrams, and short numbered
+                instructions at your own pace.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 6: Encouragement / CTA */}
+      <section className="border-t border-[#51443D]/10 bg-[#E8B7B2]/25 py-16 sm:py-20">
+        <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+          <h2 className="font-display text-3xl leading-tight text-[#51443D] sm:text-4xl">
+            Every expert was once a beginner.
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-[#51443D]/85 sm:text-lg">
+            Take your time, practise each stitch and remember that every little
+            loop counts.
+          </p>
+          <div className="mt-8">
+            <button
+              type="button"
+              onClick={() => onNavigate('learn', { stitchId: 'ch' })}
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-7 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] whitespace-nowrap cursor-pointer"
+            >
+              <span>Let&apos;s Get Started</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
