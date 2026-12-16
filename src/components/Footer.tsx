@@ -1,7 +1,11 @@
+import { BlogSlug } from '../data/blogData';
 import { PageView } from './Navbar';
 
 interface FooterProps {
-  onNavigate: (page: PageView, options?: { sectionId?: string }) => void;
+  onNavigate: (
+    page: PageView,
+    options?: { blogSlug?: BlogSlug; sectionId?: string }
+  ) => void;
 }
 
 export function Footer({ onNavigate }: FooterProps) {
@@ -10,13 +14,16 @@ export function Footer({ onNavigate }: FooterProps) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
           <div className="max-w-sm">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
-              className="font-display text-2xl text-[#51443D] cursor-pointer"
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('home');
+              }}
+              className="font-display text-2xl text-[#51443D]"
             >
               Loop &amp; Learn
-            </button>
+            </a>
             <p className="mt-2 text-sm leading-relaxed text-[#51443D]/75">
               A calm, beginner-friendly guide to crochet stitches, abbreviations, and
               getting comfortable with your very first hook. All tutorials use US crochet terminology.
@@ -27,34 +34,56 @@ export function Footer({ onNavigate }: FooterProps) {
             aria-label="Footer navigation"
             className="flex flex-wrap items-center gap-6 text-sm font-semibold text-[#51443D]"
           >
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
-              className="min-h-[40px] hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4 cursor-pointer"
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('home');
+              }}
+              className="inline-flex min-h-[40px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
             >
               Home
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('learn')}
-              className="min-h-[40px] hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4 cursor-pointer"
+            </a>
+            <a
+              href="/learn"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('learn');
+              }}
+              className="inline-flex min-h-[40px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
             >
               Learn Crochet
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('learn', { sectionId: 'abbreviations' })}
-              className="min-h-[40px] hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4 cursor-pointer"
+            </a>
+            <a
+              href="/learn#abbreviations"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('learn', { sectionId: 'abbreviations' });
+              }}
+              className="inline-flex min-h-[40px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
             >
               Abbreviations
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('about')}
-              className="min-h-[40px] hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4 cursor-pointer"
+            </a>
+            <a
+              href="/blog"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('blog');
+              }}
+              className="inline-flex min-h-[40px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
+            >
+              Blog
+            </a>
+            <a
+              href="/about"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('about');
+              }}
+              className="inline-flex min-h-[40px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
             >
               About
-            </button>
+            </a>
           </nav>
         </div>
 
