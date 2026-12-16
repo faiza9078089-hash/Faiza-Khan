@@ -19,7 +19,7 @@ export function NotFoundPage({ requestedPath, onNavigate }: NotFoundPageProps) {
       aria-labelledby="not-found-heading"
       className="animate-gentle-in mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
     >
-      <div className="rounded-3xl border border-[#51443D]/12 bg-white p-8 sm:p-12 lg:p-14">
+      <div className="rounded-3xl border border-[#51443D]/12 bg-white p-5 sm:p-12 lg:p-14">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="text-sm font-semibold text-[#7A5450]">
@@ -27,7 +27,7 @@ export function NotFoundPage({ requestedPath, onNavigate }: NotFoundPageProps) {
             </p>
             <h1
               id="not-found-heading"
-              className="mt-2 font-display text-4xl leading-[1.15] text-[#51443D] sm:text-5xl"
+              className="mt-2 font-display text-3xl leading-[1.15] text-[#51443D] sm:text-5xl"
             >
               Oops! This stitch doesn&apos;t exist.
             </h1>
@@ -45,16 +45,16 @@ export function NotFoundPage({ requestedPath, onNavigate }: NotFoundPageProps) {
             </p>
 
             {/* Primary CTA + Learning & Blog Navigation Links */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5">
               <a
                 href="/"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate('home');
                 }}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-6 py-3 text-sm font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#51443D] px-6 py-3 text-sm font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E]"
               >
-                <Home className="h-4 w-4" aria-hidden="true" />
+                <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Return to Homepage</span>
               </a>
 
@@ -64,9 +64,9 @@ export function NotFoundPage({ requestedPath, onNavigate }: NotFoundPageProps) {
                   e.preventDefault();
                   onNavigate('learn');
                 }}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#51443D]/25 bg-[#FFF9F2] px-5 py-3 text-sm font-semibold text-[#51443D] transition-colors hover:bg-[#F3E9DF] whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#51443D]/25 bg-[#FFF9F2] px-5 py-3 text-sm font-semibold text-[#51443D] transition-colors hover:bg-[#F3E9DF]"
               >
-                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Learn Crochet Stitches</span>
               </a>
 
@@ -76,9 +76,9 @@ export function NotFoundPage({ requestedPath, onNavigate }: NotFoundPageProps) {
                   e.preventDefault();
                   onNavigate('blog');
                 }}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#51443D]/25 bg-white px-5 py-3 text-sm font-semibold text-[#51443D] transition-colors hover:bg-[#FFF9F2] whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#51443D]/25 bg-white px-5 py-3 text-sm font-semibold text-[#51443D] transition-colors hover:bg-[#FFF9F2]"
               >
-                <Newspaper className="h-4 w-4" aria-hidden="true" />
+                <Newspaper className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Visit the Crochet Blog</span>
               </a>
             </div>
@@ -167,14 +167,14 @@ export function NotFoundPage({ requestedPath, onNavigate }: NotFoundPageProps) {
           <p className="text-xs font-bold text-[#7A5450]">
             Popular starting points
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-[#51443D]">
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-[#51443D]">
             <a
               href="/learn/ch"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('learn', { stitchId: 'ch' });
               }}
-              className="inline-flex items-center gap-1.5 underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
             >
               <ArrowLeft className="h-3.5 w-3.5 rotate-180" aria-hidden="true" />
               <span>Chain Stitch (ch)</span>
@@ -185,7 +185,7 @@ export function NotFoundPage({ requestedPath, onNavigate }: NotFoundPageProps) {
                 e.preventDefault();
                 onNavigate('learn', { stitchId: 'sc' });
               }}
-              className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+              className="inline-flex min-h-[44px] items-center underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
             >
               Single Crochet (sc)
             </a>
@@ -195,7 +195,7 @@ export function NotFoundPage({ requestedPath, onNavigate }: NotFoundPageProps) {
                 e.preventDefault();
                 onNavigate('learn', { sectionId: 'abbreviations' });
               }}
-              className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+              className="inline-flex min-h-[44px] items-center underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
             >
               Abbreviations Cheat Sheet
             </a>
@@ -207,7 +207,7 @@ export function NotFoundPage({ requestedPath, onNavigate }: NotFoundPageProps) {
                   blogSlug: 'beginners-guide-to-crochet',
                 });
               }}
-              className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+              className="inline-flex min-h-[44px] items-center underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
             >
               Ultimate Beginner&apos;s Guide
             </a>

@@ -42,12 +42,12 @@ export function BlogArticlePage({
           {/* Breadcrumb Navigation */}
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#51443D]/70 sm:text-sm"
+            className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-semibold text-[#51443D]/70 sm:text-sm"
           >
             <a
               href="/"
               onClick={(e) => handleLinkClick(e, 'home')}
-              className="hover:text-[#51443D] hover:underline underline-offset-4"
+              className="inline-flex min-h-[44px] items-center hover:text-[#51443D] hover:underline underline-offset-4"
             >
               Home
             </a>
@@ -55,18 +55,18 @@ export function BlogArticlePage({
             <a
               href="/blog"
               onClick={(e) => handleLinkClick(e, 'blog')}
-              className="hover:text-[#51443D] hover:underline underline-offset-4"
+              className="inline-flex min-h-[44px] items-center hover:text-[#51443D] hover:underline underline-offset-4"
             >
               Blog
             </a>
             <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="text-[#51443D] truncate max-w-[240px] sm:max-w-md">
+            <span className="min-w-0 text-[#51443D] truncate max-w-[185px] sm:max-w-md">
               {article.title}
             </span>
           </nav>
 
           {/* Unboxed Metadata */}
-          <div className="mt-6 flex flex-wrap items-center gap-2 text-sm font-semibold text-[#7A5450]">
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm font-semibold text-[#7A5450]">
             <span>{article.category}</span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">{article.readingTime}</span>
@@ -74,7 +74,7 @@ export function BlogArticlePage({
             <span>US Crochet Terms</span>
           </div>
 
-          <h1 className="mt-3 font-display text-3xl leading-[1.15] text-[#51443D] sm:text-5xl">
+          <h1 className="mt-3 font-display text-[1.875rem] leading-[1.18] text-[#51443D] sm:text-5xl">
             {article.title}
           </h1>
 
@@ -105,7 +105,7 @@ export function BlogArticlePage({
           <a
             href="/blog"
             onClick={(e) => handleLinkClick(e, 'blog')}
-            className="inline-flex min-h-[40px] items-center gap-2 text-sm font-semibold text-[#51443D]/80 transition-colors hover:text-[#51443D]"
+            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#51443D]/80 transition-colors hover:text-[#51443D]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back to Blog</span>
@@ -115,17 +115,17 @@ export function BlogArticlePage({
         {/* In-Article Anchor Links */}
         <nav
           aria-label="Article table of contents"
-          className="mb-10 rounded-2xl border border-[#51443D]/10 bg-white p-5 sm:p-6"
+          className="mb-10 rounded-2xl border border-[#51443D]/10 bg-white p-4 sm:p-6"
         >
           <p className="text-xs font-bold text-[#7A5450]">
             In this article
           </p>
-          <ul className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+          <ul className="mt-2 grid grid-cols-1 gap-x-6 gap-y-0.5 sm:grid-cols-2 sm:gap-y-1">
             {article.sections.map((section) => (
               <li key={`toc-${section.id}`}>
                 <a
                   href={`#${section.id}`}
-                  className="text-sm font-semibold text-[#51443D]/85 underline decoration-[#E8B7B2] decoration-1 underline-offset-4 transition-colors hover:text-[#51443D] hover:decoration-2"
+                  className="inline-flex min-h-[44px] sm:min-h-[36px] items-center py-1 text-sm font-semibold text-[#51443D]/85 underline decoration-[#E8B7B2] decoration-1 underline-offset-4 transition-colors hover:text-[#51443D] hover:decoration-2"
                 >
                   {section.heading}
                 </a>
@@ -134,7 +134,7 @@ export function BlogArticlePage({
             <li>
               <a
                 href={`#${article.faqSection.id}`}
-                className="text-sm font-semibold text-[#51443D] underline decoration-[#E8B7B2] decoration-1 underline-offset-4 transition-colors hover:text-[#7A5450] hover:decoration-2"
+                className="inline-flex min-h-[44px] sm:min-h-[36px] items-center py-1 text-sm font-semibold text-[#51443D] underline decoration-[#E8B7B2] decoration-1 underline-offset-4 transition-colors hover:text-[#7A5450] hover:decoration-2"
               >
                 {article.faqSection.heading}
               </a>
@@ -228,7 +228,7 @@ export function BlogArticlePage({
                   {section.mistakeBlocks.map((mistake) => (
                     <div
                       key={mistake.number}
-                      className="rounded-3xl border border-[#51443D]/12 bg-white p-6 sm:p-8"
+                      className="rounded-3xl border border-[#51443D]/12 bg-white p-4 sm:p-8"
                     >
                       <p className="text-xs font-bold text-[#7A5450] tabular-nums">
                         Mistake {mistake.number} of 10
@@ -294,7 +294,7 @@ export function BlogArticlePage({
           {/* Question-and-Answer H2 Section for SEO & GEO */}
           <section
             id={article.faqSection.id}
-            className="scroll-mt-24 rounded-3xl border border-[#51443D]/12 bg-[#DCD4EF]/30 p-6 sm:p-8"
+            className="scroll-mt-24 rounded-3xl border border-[#51443D]/12 bg-[#DCD4EF]/30 p-4 sm:p-8"
           >
             <h2 className="font-display text-2xl leading-snug text-[#51443D] sm:text-3xl">
               {article.faqSection.heading}
@@ -307,7 +307,7 @@ export function BlogArticlePage({
               {article.faqSection.items.map((faq) => (
                 <div
                   key={faq.question}
-                  className="rounded-2xl border border-[#51443D]/10 bg-white p-5"
+                  className="rounded-2xl border border-[#51443D]/10 bg-white p-4 sm:p-5"
                 >
                   <h3 className="font-display text-xl leading-snug text-[#51443D]">
                     {faq.question}
@@ -370,11 +370,11 @@ export function BlogArticlePage({
         />
 
         {/* Bottom Back to Blog Link */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#51443D]/10 pt-8">
+        <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3.5 sm:gap-4 border-t border-[#51443D]/10 pt-8">
           <a
             href="/blog"
             onClick={(e) => handleLinkClick(e, 'blog')}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#51443D]/20 bg-white px-5 py-2.5 text-sm font-semibold text-[#51443D] transition-colors hover:bg-[#F7EFE7]"
+            className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#51443D]/20 bg-white px-5 py-2.5 text-sm font-semibold text-[#51443D] transition-colors hover:bg-[#F7EFE7]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back to Blog</span>
@@ -383,7 +383,7 @@ export function BlogArticlePage({
           <a
             href="/learn"
             onClick={(e) => handleLinkClick(e, 'learn')}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#51443D] px-5 py-2.5 text-sm font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E]"
+            className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#51443D] px-5 py-2.5 text-sm font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E]"
           >
             <span>Explore the Stitch Guide</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -419,7 +419,7 @@ export function BlogArticlePage({
                   className="rounded-xl"
                 />
               </a>
-              <div className="flex flex-1 flex-col justify-between p-5 pt-4">
+              <div className="flex flex-1 flex-col justify-between p-4 pt-3.5 sm:p-5 sm:pt-4">
                 <div>
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#51443D]/70">
                     <span>{related.category}</span>
@@ -442,13 +442,13 @@ export function BlogArticlePage({
                   </p>
                 </div>
 
-                <div className="mt-4 border-t border-[#51443D]/10 pt-3">
+                <div className="mt-4 border-t border-[#51443D]/10 pt-2">
                   <a
                     href={related.url}
                     onClick={(e) =>
                       handleLinkClick(e, 'blog-article', related.slug)
                     }
-                    className="inline-flex min-h-[40px] items-center gap-2 text-sm font-bold text-[#51443D] transition-colors hover:text-[#7A5450]"
+                    className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-between sm:justify-start gap-2 text-sm font-bold text-[#51443D] transition-colors hover:text-[#7A5450] active:opacity-75"
                   >
                     <span>Read Article</span>
                     <ArrowRight

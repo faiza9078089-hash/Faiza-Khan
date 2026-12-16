@@ -20,7 +20,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 e.preventDefault();
                 onNavigate('home');
               }}
-              className="font-display text-2xl text-[#51443D]"
+              className="inline-flex min-h-[44px] items-center font-display text-2xl text-[#51443D]"
             >
               Loop &amp; Learn
             </a>
@@ -32,7 +32,7 @@ export function Footer({ onNavigate }: FooterProps) {
 
           <nav
             aria-label="Footer navigation"
-            className="flex flex-wrap items-center gap-6 text-sm font-semibold text-[#51443D]"
+            className="flex flex-wrap items-center gap-x-5 gap-y-1 sm:gap-6 text-sm font-semibold text-[#51443D]"
           >
             <a
               href="/"
@@ -40,7 +40,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 e.preventDefault();
                 onNavigate('home');
               }}
-              className="inline-flex min-h-[40px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
+              className="inline-flex min-h-[44px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
             >
               Home
             </a>
@@ -50,7 +50,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 e.preventDefault();
                 onNavigate('learn');
               }}
-              className="inline-flex min-h-[40px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
+              className="inline-flex min-h-[44px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
             >
               Learn Crochet
             </a>
@@ -60,7 +60,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 e.preventDefault();
                 onNavigate('learn', { sectionId: 'abbreviations' });
               }}
-              className="inline-flex min-h-[40px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
+              className="inline-flex min-h-[44px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
             >
               Abbreviations
             </a>
@@ -70,7 +70,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 e.preventDefault();
                 onNavigate('blog');
               }}
-              className="inline-flex min-h-[40px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
+              className="inline-flex min-h-[44px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
             >
               Blog
             </a>
@@ -80,7 +80,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 e.preventDefault();
                 onNavigate('about');
               }}
-              className="inline-flex min-h-[40px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
+              className="inline-flex min-h-[44px] items-center hover:underline decoration-[#E8B7B2] decoration-2 underline-offset-4"
             >
               About
             </a>

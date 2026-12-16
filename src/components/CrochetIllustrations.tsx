@@ -858,7 +858,7 @@ export function StitchAnatomyDiagram({
   const canNext = activeStepIndex < stitch.steps.length - 1;
 
   return (
-    <div className="rounded-2xl border border-[#51443D]/12 bg-[#FFF9F2] p-4 sm:p-5">
+    <div className="rounded-2xl border border-[#51443D]/12 bg-[#FFF9F2] p-3.5 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#51443D]/75">
         <span>
           Step {activeStepIndex + 1} of {stitch.steps.length}:{' '}
@@ -884,12 +884,12 @@ export function StitchAnatomyDiagram({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#51443D]/10 pt-3 text-xs text-[#51443D]/75">
         <span>Arrows show hook &amp; yarn direction</span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             disabled={!canPrev}
             onClick={() => onSelectStep(activeStepIndex - 1)}
-            className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#51443D]/15 bg-white px-2.5 py-1 text-xs font-semibold text-[#51443D] transition-colors hover:bg-[#F3E9DF] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-[#51443D]/15 bg-white px-3 py-1.5 text-xs font-semibold text-[#51443D] transition-colors hover:bg-[#F3E9DF] active:bg-[#F3E9DF] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Prev Step</span>
@@ -898,7 +898,7 @@ export function StitchAnatomyDiagram({
             type="button"
             disabled={!canNext}
             onClick={() => onSelectStep(activeStepIndex + 1)}
-            className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-[#51443D] px-2.5 py-1 text-xs font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg bg-[#51443D] px-3 py-1.5 text-xs font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] active:bg-[#3F342E] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
           >
             <span>Next Step</span>
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />

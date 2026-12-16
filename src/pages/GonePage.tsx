@@ -24,7 +24,7 @@ export function GonePage({ entry, onNavigate }: GonePageProps) {
       aria-labelledby="gone-heading"
       className="animate-gentle-in mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
     >
-      <div className="rounded-3xl border border-[#51443D]/12 bg-white p-8 sm:p-12">
+      <div className="rounded-3xl border border-[#51443D]/12 bg-white p-5 sm:p-12">
         <p className="text-sm font-semibold text-[#7A5450]">
           HTTP 410 · Permanently Removed
         </p>
@@ -38,16 +38,16 @@ export function GonePage({ entry, onNavigate }: GonePageProps) {
           {entry.message}
         </p>
 
-        <div className="mt-8 flex flex-wrap items-center gap-3.5">
+        <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5">
           <a
             href="/"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('home');
             }}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-6 py-2.5 text-sm font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E]"
+            className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#51443D] px-6 py-2.5 text-sm font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E]"
           >
-            <Home className="h-4 w-4" aria-hidden="true" />
+            <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Return to Homepage</span>
           </a>
 
@@ -57,9 +57,9 @@ export function GonePage({ entry, onNavigate }: GonePageProps) {
               e.preventDefault();
               onNavigate('learn');
             }}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#51443D]/25 bg-[#FFF9F2] px-5 py-2.5 text-sm font-semibold text-[#51443D] transition-colors hover:bg-[#F3E9DF]"
+            className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#51443D]/25 bg-[#FFF9F2] px-5 py-2.5 text-sm font-semibold text-[#51443D] transition-colors hover:bg-[#F3E9DF]"
           >
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
+            <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Explore Stitch Guide</span>
           </a>
 
@@ -69,9 +69,9 @@ export function GonePage({ entry, onNavigate }: GonePageProps) {
               e.preventDefault();
               onNavigate('blog');
             }}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#51443D]/25 bg-white px-5 py-2.5 text-sm font-semibold text-[#51443D] transition-colors hover:bg-[#FFF9F2]"
+            className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#51443D]/25 bg-white px-5 py-2.5 text-sm font-semibold text-[#51443D] transition-colors hover:bg-[#FFF9F2]"
           >
-            <Newspaper className="h-4 w-4" aria-hidden="true" />
+            <Newspaper className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Visit the Blog</span>
           </a>
         </div>

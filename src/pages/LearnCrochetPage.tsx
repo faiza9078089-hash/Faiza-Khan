@@ -112,29 +112,29 @@ export function LearnCrochetPage({
             {/* Quick Section Anchor Links */}
             <nav
               aria-label="Quick section links"
-              className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-[#51443D]"
+              className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-[#51443D]"
             >
               <a
                 href="#stitch-library"
-                className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+                className="inline-flex min-h-[44px] items-center underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
               >
                 Stitch Library
               </a>
               <a
                 href="#stitch-detail"
-                className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+                className="inline-flex min-h-[44px] items-center underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
               >
                 Step-by-Step Tutorial
               </a>
               <a
                 href="#us-uk-terms"
-                className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+                className="inline-flex min-h-[44px] items-center underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
               >
                 US vs. UK Terms
               </a>
               <a
                 href="#abbreviations"
-                className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+                className="inline-flex min-h-[44px] items-center underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
               >
                 Abbreviations Cheat Sheet
               </a>
@@ -162,15 +162,15 @@ export function LearnCrochetPage({
           <div
             role="group"
             aria-label="Filter crochet stitches"
-            className="inline-flex items-center gap-1 rounded-xl border border-[#51443D]/10 bg-white p-1 self-start"
+            className="flex flex-wrap sm:inline-flex w-full sm:w-auto items-center gap-1 rounded-xl border border-[#51443D]/10 bg-white p-1 self-start"
           >
             <button
               type="button"
               onClick={() => setStitchFilter('all')}
-              className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[44px] flex-1 sm:flex-initial rounded-lg px-2.5 sm:px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 stitchFilter === 'all'
                   ? 'bg-[#51443D] text-[#FFF9F2]'
-                  : 'text-[#51443D]/75 hover:text-[#51443D]'
+                  : 'text-[#51443D]/80 hover:text-[#51443D]'
               }`}
             >
               All Stitches
@@ -178,10 +178,10 @@ export function LearnCrochetPage({
             <button
               type="button"
               onClick={() => setStitchFilter('foundation')}
-              className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[44px] flex-1 sm:flex-initial rounded-lg px-2.5 sm:px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 stitchFilter === 'foundation'
                   ? 'bg-[#51443D] text-[#FFF9F2]'
-                  : 'text-[#51443D]/75 hover:text-[#51443D]'
+                  : 'text-[#51443D]/80 hover:text-[#51443D]'
               }`}
             >
               Start &amp; Join
@@ -189,10 +189,10 @@ export function LearnCrochetPage({
             <button
               type="button"
               onClick={() => setStitchFilter('fabric')}
-              className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[44px] flex-1 sm:flex-initial rounded-lg px-2.5 sm:px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 stitchFilter === 'fabric'
                   ? 'bg-[#51443D] text-[#FFF9F2]'
-                  : 'text-[#51443D]/75 hover:text-[#51443D]'
+                  : 'text-[#51443D]/80 hover:text-[#51443D]'
               }`}
             >
               Fabric Stitches
@@ -217,9 +217,9 @@ export function LearnCrochetPage({
       {/* Individual Stitch Detail Section */}
       <section
         id="stitch-detail"
-        className="mx-auto mt-16 max-w-6xl scroll-mt-20 px-4 sm:px-6 lg:px-8"
+        className="mx-auto mt-14 sm:mt-16 max-w-6xl scroll-mt-20 px-4 sm:px-6 lg:px-8"
       >
-        <div className="rounded-3xl border border-[#51443D]/12 bg-white p-6 sm:p-8 lg:p-10">
+        <div className="rounded-3xl border border-[#51443D]/12 bg-white p-4 sm:p-8 lg:p-10">
           {/* Quick Stitch Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#51443D]/10 pb-6">
             <div>
@@ -237,7 +237,7 @@ export function LearnCrochetPage({
             <div
               role="tablist"
               aria-label="Select a stitch tutorial"
-              className="flex flex-wrap gap-1.5 rounded-xl bg-[#FFF9F2] p-1.5 border border-[#51443D]/10"
+              className="flex w-full sm:w-auto flex-wrap gap-1.5 rounded-xl bg-[#FFF9F2] p-1.5 border border-[#51443D]/10"
             >
               {STITCHES.map((s) => {
                 const isSelected = s.id === activeStitch.id;
@@ -248,10 +248,10 @@ export function LearnCrochetPage({
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => onSelectStitch(s.id)}
-                    className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[44px] min-w-[44px] flex-1 sm:flex-initial rounded-lg px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       isSelected
                         ? 'bg-[#51443D] text-[#FFF9F2]'
-                        : 'text-[#51443D]/75 hover:bg-white hover:text-[#51443D]'
+                        : 'text-[#51443D]/80 hover:bg-white hover:text-[#51443D]'
                     }`}
                   >
                     <span className="font-mono">{s.abbreviation}</span>
@@ -354,7 +354,7 @@ export function LearnCrochetPage({
                           <button
                             type="button"
                             onClick={() => setActiveStepIndex(index)}
-                            className={`flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition-colors cursor-pointer ${
+                            className={`flex min-h-[44px] w-full items-start gap-3 sm:gap-4 rounded-2xl border p-3.5 sm:p-4 text-left transition-colors cursor-pointer ${
                               isCurrent
                                 ? 'border-[#51443D]/35 bg-[#E8B7B2]/20'
                                 : 'border-[#51443D]/10 bg-[#FFF9F2]/70 hover:bg-[#FFF9F2]'
@@ -386,7 +386,7 @@ export function LearnCrochetPage({
 
                 {/* Tips & Common Mistake */}
                 <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-[#51443D]/10 bg-[#B9C7B0]/20 p-5">
+                  <div className="rounded-2xl border border-[#51443D]/10 bg-[#B9C7B0]/20 p-4 sm:p-5">
                     <div className="flex items-center gap-2 text-sm font-bold text-[#51443D]">
                       <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Helpful Beginner Tips</span>
@@ -398,7 +398,7 @@ export function LearnCrochetPage({
                     </ul>
                   </div>
 
-                  <div className="rounded-2xl border border-[#51443D]/10 bg-[#DCD4EF]/30 p-5">
+                  <div className="rounded-2xl border border-[#51443D]/10 bg-[#DCD4EF]/30 p-4 sm:p-5">
                     <div className="flex items-center gap-2 text-sm font-bold text-[#51443D]">
                       <Lightbulb className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Watch Out For</span>
@@ -413,7 +413,7 @@ export function LearnCrochetPage({
           </div>
 
           {/* All Step-by-Step Arrow Pictures */}
-          <div className="mt-10 rounded-2xl border border-[#51443D]/10 bg-[#FFF9F2] p-5 sm:p-6">
+          <div className="mt-10 rounded-2xl border border-[#51443D]/10 bg-[#FFF9F2] p-4 sm:p-6">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h3 className="font-display text-2xl text-[#51443D]">
@@ -424,7 +424,7 @@ export function LearnCrochetPage({
                 </p>
               </div>
               <p className="text-xs font-semibold text-[#51443D]/70">
-                Click any picture to focus it above
+                Tap any picture to focus it above
               </p>
             </div>
 
@@ -467,7 +467,7 @@ export function LearnCrochetPage({
           </div>
 
           {/* Relative Stitch Height Comparison */}
-          <div className="mt-8 rounded-2xl border border-[#51443D]/10 bg-[#FFF9F2] p-5 sm:p-6">
+          <div className="mt-8 rounded-2xl border border-[#51443D]/10 bg-[#FFF9F2] p-4 sm:p-6">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <h3 className="font-display text-xl text-[#51443D]">
                 How stitches compare in height
@@ -584,14 +584,14 @@ export function LearnCrochetPage({
               </p>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-[#51443D]/10 bg-white lg:col-span-7">
+            <div className="overflow-x-auto rounded-2xl border border-[#51443D]/10 bg-white lg:col-span-7">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-[#51443D]/10 bg-[#FFF9F2] text-xs font-bold text-[#51443D]">
                   <tr>
-                    <th scope="col" className="px-4 py-3">
+                    <th scope="col" className="px-3.5 py-3 sm:px-4">
                       US Term (used here)
                     </th>
-                    <th scope="col" className="px-4 py-3">
+                    <th scope="col" className="px-3.5 py-3 sm:px-4">
                       UK Equivalent
                     </th>
                   </tr>
@@ -599,10 +599,10 @@ export function LearnCrochetPage({
                 <tbody className="divide-y divide-[#51443D]/10">
                   {US_UK_TERMS.map((row) => (
                     <tr key={row.us}>
-                      <td className="px-4 py-2.5 font-semibold text-[#51443D]">
+                      <td className="px-3.5 py-2.5 sm:px-4 font-semibold text-[#51443D]">
                         {row.us}
                       </td>
-                      <td className="px-4 py-2.5 text-[#51443D]/80">
+                      <td className="px-3.5 py-2.5 sm:px-4 text-[#51443D]/80">
                         {row.uk}
                       </td>
                     </tr>
@@ -617,9 +617,9 @@ export function LearnCrochetPage({
       {/* Crochet Abbreviations Cheat Sheet */}
       <section
         id="abbreviations"
-        className="mx-auto mt-16 max-w-6xl scroll-mt-20 px-4 sm:px-6 lg:px-8"
+        className="mx-auto mt-14 sm:mt-16 max-w-6xl scroll-mt-20 px-4 sm:px-6 lg:px-8"
       >
-        <div className="rounded-3xl border border-[#51443D]/12 bg-white p-6 sm:p-8 lg:p-10">
+        <div className="rounded-3xl border border-[#51443D]/12 bg-white p-4 sm:p-8 lg:p-10">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
               <h2 className="font-display text-3xl text-[#51443D] sm:text-4xl">
@@ -644,7 +644,7 @@ export function LearnCrochetPage({
                   onChange={(e) => setGlossaryQuery(e.target.value)}
                   placeholder="Search abbr. or stitch..."
                   aria-label="Search crochet abbreviations"
-                  className="min-h-[42px] w-full rounded-xl border border-[#51443D]/20 bg-[#FFF9F2] pl-10 pr-4 text-sm text-[#51443D] placeholder:text-[#51443D]/50 sm:w-56"
+                  className="min-h-[44px] w-full rounded-xl border border-[#51443D]/20 bg-[#FFF9F2] pl-10 pr-4 text-base sm:text-sm text-[#51443D] placeholder:text-[#51443D]/55 sm:w-56"
                 />
               </div>
 
@@ -659,10 +659,10 @@ export function LearnCrochetPage({
                       key={cat}
                       type="button"
                       onClick={() => setGlossaryCategory(cat)}
-                      className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`min-h-[44px] flex-1 sm:flex-initial rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         glossaryCategory === cat
                           ? 'bg-[#51443D] text-[#FFF9F2]'
-                          : 'text-[#51443D]/75 hover:text-[#51443D]'
+                          : 'text-[#51443D]/80 hover:text-[#51443D]'
                       }`}
                     >
                       {cat}
@@ -676,7 +676,7 @@ export function LearnCrochetPage({
           {/* Responsive Table (Desktop) & Clean List (Mobile) */}
           {filteredAbbreviations.length > 0 ? (
             <>
-              <div className="mt-8 hidden overflow-hidden rounded-2xl border border-[#51443D]/10 sm:block">
+              <div className="mt-8 hidden overflow-x-auto rounded-2xl border border-[#51443D]/10 sm:block">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-[#51443D]/10 bg-[#FFF9F2] text-xs font-bold text-[#51443D]">
                     <tr>
@@ -757,7 +757,7 @@ export function LearnCrochetPage({
                   setGlossaryQuery('');
                   setGlossaryCategory('All');
                 }}
-                className="mt-4 min-h-[40px] rounded-xl bg-[#51443D] px-4 py-2 text-sm font-semibold text-[#FFF9F2] cursor-pointer"
+                className="mt-4 min-h-[44px] rounded-xl bg-[#51443D] px-5 py-2.5 text-sm font-semibold text-[#FFF9F2] cursor-pointer"
               >
                 Show All Abbreviations
               </button>

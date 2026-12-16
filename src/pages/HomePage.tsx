@@ -32,7 +32,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             <p className="text-sm font-semibold text-[#7A5450]">
               Beginner Crochet Guide · US Terminology
             </p>
-            <h1 className="mt-3 font-display text-4xl leading-[1.12] tracking-tight text-[#51443D] sm:text-5xl lg:text-[3.5rem]">
+            <h1 className="mt-3 font-display text-[2.125rem] leading-[1.12] tracking-tight text-[#51443D] sm:text-5xl lg:text-[3.5rem]">
               Your first loop starts here.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#51443D]/85 sm:text-lg">
@@ -41,14 +41,14 @@ export function HomePage({ onNavigate }: HomePageProps) {
               stitch at a time.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 sm:gap-4">
               <a
                 href="/learn/ch"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate('learn', { stitchId: 'ch' });
                 }}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-6 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#51443D] px-6 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] active:bg-[#3F342E] whitespace-nowrap shrink-0"
               >
                 <span>Start Learning</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -60,7 +60,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   e.preventDefault();
                   scrollToBasics();
                 }}
-                className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[#51443D]/25 bg-white px-6 py-3 text-base font-semibold text-[#51443D] transition-colors hover:border-[#51443D]/50 hover:bg-[#F7EFE7] whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-xl border border-[#51443D]/25 bg-white px-6 py-3 text-base font-semibold text-[#51443D] transition-colors hover:border-[#51443D]/50 hover:bg-[#F7EFE7] active:bg-[#F7EFE7] whitespace-nowrap shrink-0"
               >
                 Explore the Stitches
               </a>
@@ -225,7 +225,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 e.preventDefault();
                 onNavigate('learn', { stitchId: 'ch' });
               }}
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-7 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] whitespace-nowrap"
+              className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#51443D] px-7 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] active:bg-[#3F342E] whitespace-nowrap"
             >
               <span>Let&apos;s Get Started</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

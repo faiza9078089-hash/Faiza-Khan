@@ -65,7 +65,7 @@ export function BlogPage({ onNavigate }: BlogPageProps) {
                 />
               </a>
 
-              <div className="flex flex-1 flex-col justify-between p-5 pt-4">
+              <div className="flex flex-1 flex-col justify-between p-4 pt-3.5 sm:p-5 sm:pt-4">
                 <div>
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#51443D]/70">
                     <span>{article.category}</span>
@@ -88,11 +88,11 @@ export function BlogPage({ onNavigate }: BlogPageProps) {
                   </p>
                 </div>
 
-                <div className="mt-6 border-t border-[#51443D]/10 pt-3.5">
+                <div className="mt-6 border-t border-[#51443D]/10 pt-2">
                   <a
                     href={article.url}
                     onClick={(e) => handleOpenArticle(e, article.slug)}
-                    className="inline-flex min-h-[40px] items-center gap-2 text-sm font-bold text-[#51443D] transition-colors hover:text-[#7A5450] whitespace-nowrap shrink-0"
+                    className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-between sm:justify-start gap-2 text-sm font-bold text-[#51443D] transition-colors hover:text-[#7A5450] active:opacity-75 whitespace-nowrap shrink-0"
                   >
                     <span>Read Article</span>
                     <ArrowRight

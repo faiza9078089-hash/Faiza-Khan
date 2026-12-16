@@ -11,13 +11,19 @@
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  html,
+  body {
+    overflow-x: clip;
     background-color: #FFF9F2;
     color: #51443D;
+  }
+
+  html {
+    scroll-behavior: smooth;
     font-family: "Nunito Sans", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
   }
 
   h1, h2, h3, .font-display {
@@ -25,9 +31,20 @@
     text-wrap: balance;
   }
 
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
   button:focus-visible,
   a:focus-visible,
-  input:focus-visible {
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
     outline: 2px solid #51443D;
     outline-offset: 2px;
   }

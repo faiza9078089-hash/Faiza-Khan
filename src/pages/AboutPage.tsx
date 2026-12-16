@@ -35,17 +35,17 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             </p>
             <nav
               aria-label="About page sections"
-              className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-[#51443D]"
+              className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-[#51443D]"
             >
               <a
                 href="#our-approach"
-                className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+                className="inline-flex min-h-[44px] items-center underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
               >
                 How we teach
               </a>
               <a
                 href="#encouragement"
-                className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+                className="inline-flex min-h-[44px] items-center underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
               >
                 Start creating
               </a>
@@ -125,14 +125,14 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             normal. Keep practising one stitch at a time—you&apos;ll be amazed at
             what your hands can make.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
+          <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3.5 sm:gap-4">
             <a
               href="/learn"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('learn');
               }}
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-6 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E]"
+              className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#51443D] px-6 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E]"
             >
               <span>Explore the Stitch Guide</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 e.preventDefault();
                 onNavigate('learn', { sectionId: 'abbreviations' });
               }}
-              className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[#51443D]/25 bg-white px-6 py-3 text-base font-semibold text-[#51443D] transition-colors hover:bg-[#FFF9F2]"
+              className="inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center rounded-xl border border-[#51443D]/25 bg-white px-6 py-3 text-base font-semibold text-[#51443D] transition-colors hover:bg-[#FFF9F2]"
             >
               View Abbreviations Cheat Sheet
             </a>

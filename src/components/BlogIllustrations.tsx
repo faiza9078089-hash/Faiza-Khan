@@ -423,7 +423,7 @@ export function BlogArticleVisual({
   };
 
   return (
-    <figure className="my-8 rounded-2xl border border-[#51443D]/10 bg-[#FFF9F2] p-4 sm:p-5">
+    <figure className="my-8 rounded-2xl border border-[#51443D]/10 bg-[#FFF9F2] p-3 sm:p-5">
       {renderDiagram()}
       <figcaption className="mt-3 text-center text-xs leading-relaxed text-[#51443D]/75">
         {caption}
