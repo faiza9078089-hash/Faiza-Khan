@@ -6,7 +6,10 @@ import {
   Search,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { StitchAnatomyDiagram } from '../components/CrochetIllustrations';
+import {
+  StepDiagramArtwork,
+  StitchAnatomyDiagram,
+} from '../components/CrochetIllustrations';
 import { StitchCard } from '../components/StitchCard';
 import { StitchImage } from '../components/StitchImage';
 import {
@@ -275,6 +278,7 @@ export function LearnCrochetPage({
                 stitch={activeStitch}
                 activeStepIndex={activeStepIndex}
                 step={currentStep}
+                onSelectStep={setActiveStepIndex}
               />
             </div>
 
@@ -369,8 +373,62 @@ export function LearnCrochetPage({
             </div>
           </div>
 
-          {/* Relative Stitch Height Comparison */}
+          {/* All Step-by-Step Arrow Pictures */}
           <div className="mt-10 rounded-2xl border border-[#51443D]/10 bg-[#FFF9F2] p-5 sm:p-6">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="font-display text-2xl text-[#51443D]">
+                  Visual Step-by-Step Guide
+                </h3>
+                <p className="mt-0.5 text-sm text-[#51443D]/75">
+                  Follow the arrows in order to make a {activeStitch.name} ({activeStitch.abbreviation}).
+                </p>
+              </div>
+              <p className="text-xs font-semibold text-[#51443D]/70">
+                Click any picture to focus it above
+              </p>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {activeStitch.steps.map((step, index) => {
+                const isFocused = index === activeStepIndex;
+                return (
+                  <button
+                    key={`visual-${step.title}`}
+                    type="button"
+                    onClick={() => setActiveStepIndex(index)}
+                    className={`flex flex-col overflow-hidden rounded-2xl border p-3.5 text-left transition-colors cursor-pointer ${
+                      isFocused
+                        ? 'border-[#51443D] bg-white'
+                        : 'border-[#51443D]/10 bg-white/80 hover:bg-white'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#51443D]">
+                      <span className="tabular-nums">Step {index + 1}</span>
+                      <span className="truncate text-[#51443D]/70">
+                        {step.title}
+                      </span>
+                    </div>
+
+                    <div className="mt-2.5 w-full">
+                      <StepDiagramArtwork
+                        stitchName={activeStitch.name}
+                        stepIndex={index}
+                        step={step}
+                      />
+                    </div>
+
+                    <p className="mt-2.5 text-xs leading-relaxed text-[#51443D]/85">
+                      {step.actionHint}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Relative Stitch Height Comparison */}
+          <div className="mt-8 rounded-2xl border border-[#51443D]/10 bg-[#FFF9F2] p-5 sm:p-6">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <h3 className="font-display text-xl text-[#51443D]">
                 How stitches compare in height
