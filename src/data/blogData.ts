@@ -36,12 +36,19 @@ export interface ArticleSection {
   mistakeBlocks?: MistakeGuideBlock[];
 }
 
+export interface ArticleSeoKeywords {
+  mainKeywords: string[];
+  additionalKeyword: string;
+}
+
 export interface BlogArticle {
   slug: BlogSlug;
   url: `/blog/${BlogSlug}`;
   title: string;
   category: string;
   readingTime: string;
+  metaDescription: string;
+  seoKeywords: ArticleSeoKeywords;
   shortDescription: string;
   intro: string;
   coverImage: string;
@@ -56,6 +63,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     title: "The Ultimate Beginner's Guide to Crochet",
     category: 'Getting Started',
     readingTime: '9 min read',
+    metaDescription:
+      'Learn how to crochet for beginners: essential tools, yarn weights, hook grips, slip knots, chains, basic stitches, and abbreviations.',
+    seoKeywords: {
+      mainKeywords: ['crochet for beginners', 'how to crochet'],
+      additionalKeyword: 'learn to crochet',
+    },
     shortDescription:
       'Everything you need to go from zero experience to holding a hook, choosing your first yarn, and making your very first stitches.',
     intro:
@@ -309,6 +322,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     title: 'Understanding Crochet Stitches and How They Work',
     category: 'Stitch Mechanics',
     readingTime: '10 min read',
+    metaDescription:
+      'Understand basic crochet stitches, stitch anatomy, loop height, tension, and crochet abbreviations to read patterns with confidence.',
+    seoKeywords: {
+      mainKeywords: ['basic crochet stitches', 'crochet stitches'],
+      additionalKeyword: 'crochet abbreviations',
+    },
     shortDescription:
       'Discover how crochet stitches are built, what the top V-loops mean, how stitch height transforms fabric, and how to read patterns confidently.',
     intro:
@@ -524,6 +543,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     title: '10 Common Crochet Mistakes Beginners Make (And How to Fix Them)',
     category: 'Troubleshooting',
     readingTime: '11 min read',
+    metaDescription:
+      'Fix 10 common crochet mistakes beginners make—from tight yarn and uneven edges to skipped stitches—with simple step-by-step solutions.',
+    seoKeywords: {
+      mainKeywords: ['common crochet mistakes', 'crochet mistakes'],
+      additionalKeyword: 'how to fix crochet mistakes',
+    },
     shortDescription:
       'Struggling with curling swatches, shrinking rows, or tight loops? Here are the 10 most common beginner hiccups and exactly how to fix every one.',
     intro:

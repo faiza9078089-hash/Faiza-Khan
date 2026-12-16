@@ -153,22 +153,72 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Update browser tab title per route
+  // Update browser tab title, SEO meta tags, and canonical URL per route
   useEffect(() => {
+    let title = "Loop & Learn — A Beginner's Guide to Crochet";
+    let description =
+      'Learn how to crochet step by step with Loop & Learn. Explore basic crochet stitches, abbreviations, and beginner guides.';
+    let keywords =
+      'crochet for beginners, how to crochet, basic crochet stitches, learn to crochet, crochet abbreviations';
+
     if (currentPage === 'blog') {
-      document.title = 'The Loop & Learn Blog — Loop & Learn';
+      title = 'The Loop & Learn Blog — Crochet Guides & Tips';
+      description =
+        'Read beginner-friendly crochet guides covering how to crochet, basic stitch anatomy, and common crochet mistakes to fix.';
+      keywords =
+        'crochet for beginners, how to crochet, basic crochet stitches, common crochet mistakes, learn to crochet';
     } else if (currentPage === 'blog-article') {
       const article = getArticleBySlug(activeBlogSlug);
-      document.title = article
-        ? `${article.title} — Loop & Learn`
-        : 'Blog — Loop & Learn';
+      if (article) {
+        title = `${article.title} — Loop & Learn`;
+        description = article.metaDescription;
+        keywords = [
+          ...article.seoKeywords.mainKeywords,
+          article.seoKeywords.additionalKeyword,
+        ].join(', ');
+      }
     } else if (currentPage === 'learn') {
-      document.title = 'The Crochet Stitch Guide — Loop & Learn';
+      title = 'The Crochet Stitch Guide — Basic Stitches & Abbreviations';
+      description =
+        'Step-by-step tutorials for basic crochet stitches (ch, sl st, sc, hdc, dc, tr) plus a searchable crochet abbreviations cheat sheet.';
+      keywords =
+        'basic crochet stitches, crochet stitches, crochet abbreviations, single crochet, double crochet, half double crochet';
     } else if (currentPage === 'about') {
-      document.title = 'About — Loop & Learn';
-    } else {
-      document.title = "Loop & Learn — A Beginner's Guide to Crochet";
+      title = 'About Loop & Learn — Beginner Crochet Education';
+      description =
+        'Discover how Loop & Learn makes learning crochet approachable with clear visuals, plain language, and US terminology.';
+      keywords =
+        'learn to crochet, crochet for beginners, beginner crochet guide';
     }
+
+    document.title = title;
+
+    const setMeta = (attr: 'name' | 'property', key: string, content: string) => {
+      let el = document.querySelector(`meta[${attr}="${key}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
+
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+    let canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.setAttribute('href', canonicalUrl);
+
+    setMeta('name', 'description', description);
+    setMeta('name', 'keywords', keywords);
+    setMeta('property', 'og:title', title);
+    setMeta('property', 'og:description', description);
+    setMeta('property', 'og:url', canonicalUrl);
+    setMeta('name', 'twitter:title', title);
+    setMeta('name', 'twitter:description', description);
   }, [currentPage, activeBlogSlug]);
 
   // Smooth scroll to anchor sections when requested

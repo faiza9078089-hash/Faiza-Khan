@@ -254,8 +254,42 @@ export function BlogArticlePage({
           ))}
         </div>
 
+        {/* Unboxed Topic Keywords & Article Structured Data */}
+        <div className="mt-10 border-t border-[#51443D]/10 pt-5 text-xs text-[#51443D]/70">
+          <span className="font-semibold text-[#51443D]">Focus topics: </span>
+          {[
+            ...article.seoKeywords.mainKeywords,
+            article.seoKeywords.additionalKeyword,
+          ].map((kw, idx) => (
+            <span key={kw}>
+              {idx > 0 && <span aria-hidden="true"> · </span>}
+              <span>{kw}</span>
+            </span>
+          ))}
+        </div>
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'Article',
+              headline: article.title,
+              description: article.metaDescription,
+              keywords: [
+                ...article.seoKeywords.mainKeywords,
+                article.seoKeywords.additionalKeyword,
+              ].join(', '),
+              publisher: {
+                '@type': 'Organization',
+                name: 'Loop & Learn',
+              },
+            }),
+          }}
+        />
+
         {/* Bottom Back to Blog Link */}
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[#51443D]/10 pt-8">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#51443D]/10 pt-8">
           <a
             href="/blog"
             onClick={(e) => handleLinkClick(e, 'blog')}
