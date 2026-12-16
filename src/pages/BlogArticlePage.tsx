@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight, Lightbulb } from 'lucide-react';
 import { BlogArticleVisual } from '../components/BlogIllustrations';
 import { PageView } from '../components/Navbar';
@@ -24,6 +25,101 @@ export function BlogArticlePage({
   const relatedArticles = BLOG_ARTICLES.filter(
     (item) => item.slug !== article.slug
   );
+
+  useEffect(() => {
+    const canonicalHref =
+      document
+        .querySelector('link[rel="canonical"]')
+        ?.getAttribute('href') ?? '';
+    let origin = window.location.origin;
+    try {
+      if (canonicalHref) origin = new URL(canonicalHref).origin;
+    } catch {
+      // Keep window.location.origin fallback
+    }
+
+    const coverWebp = article.coverImage.endsWith('.jpg')
+      ? `${article.coverImage.slice(0, -4)}.webp`
+      : article.coverImage;
+    const articleUrl = `${origin}${article.url}`;
+    const organizationId = `${origin}/#organization`;
+    const websiteId = `${origin}/#website`;
+
+    const schemas = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        '@id': organizationId,
+        name: 'Loop & Learn',
+        url: `${origin}/`,
+        description:
+          'Beginner-first crochet education website teaching essential US crochet stitches, abbreviations, and troubleshooting.',
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        '@id': websiteId,
+        url: `${origin}/`,
+        name: 'Loop & Learn',
+        inLanguage: 'en',
+        publisher: { '@id': organizationId },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${origin}/blog` },
+          { '@type': 'ListItem', position: 3, name: article.title, item: articleUrl },
+        ],
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: article.title,
+        description: article.metaDescription,
+        url: articleUrl,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
+        image: [`${origin}${coverWebp}`],
+        keywords: [
+          ...article.seoKeywords.mainKeywords,
+          article.seoKeywords.additionalKeyword,
+        ].join(', '),
+        articleSection: article.category,
+        inLanguage: 'en',
+        isPartOf: { '@id': websiteId },
+        author: { '@id': organizationId },
+        publisher: { '@id': organizationId },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: article.faqSection.items.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
+      },
+    ];
+
+    let scriptEl = document.getElementById(
+      'route-structured-data'
+    ) as HTMLScriptElement | null;
+    if (!scriptEl) {
+      scriptEl = document.createElement('script');
+      scriptEl.id = 'route-structured-data';
+      scriptEl.type = 'application/ld+json';
+      document.head.appendChild(scriptEl);
+    }
+    scriptEl.textContent = JSON.stringify(schemas);
+
+    return () => {
+      document.getElementById('route-structured-data')?.remove();
+    };
+  }, [article]);
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -321,7 +417,7 @@ export function BlogArticlePage({
           </section>
         </div>
 
-        {/* Unboxed Topic Keywords & Article + FAQ Structured Data */}
+        {/* Unboxed Topic Keywords */}
         <div className="mt-10 border-t border-[#51443D]/10 pt-5 text-xs text-[#51443D]/70">
           <span className="font-semibold text-[#51443D]">Focus topics: </span>
           {[
@@ -334,40 +430,6 @@ export function BlogArticlePage({
             </span>
           ))}
         </div>
-
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify([
-              {
-                '@context': 'https://schema.org',
-                '@type': 'Article',
-                headline: article.title,
-                description: article.metaDescription,
-                keywords: [
-                  ...article.seoKeywords.mainKeywords,
-                  article.seoKeywords.additionalKeyword,
-                ].join(', '),
-                publisher: {
-                  '@type': 'Organization',
-                  name: 'Loop & Learn',
-                },
-              },
-              {
-                '@context': 'https://schema.org',
-                '@type': 'FAQPage',
-                mainEntity: article.faqSection.items.map((faq) => ({
-                  '@type': 'Question',
-                  name: faq.question,
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: faq.answer,
-                  },
-                })),
-              },
-            ]),
-          }}
-        />
 
         {/* Bottom Back to Blog Link */}
         <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3.5 sm:gap-4 border-t border-[#51443D]/10 pt-8">

@@ -314,10 +314,46 @@ export default function App() {
       canonicalEl.setAttribute('href', canonicalUrl);
       setMeta('property', 'og:url', canonicalUrl);
       setMeta('name', 'robots', 'index, follow');
+
+      if (
+        routeState.page !== 'blog-article' &&
+        !document.getElementById('route-structured-data')
+      ) {
+        const scriptEl = document.createElement('script');
+        scriptEl.id = 'route-structured-data';
+        scriptEl.type = 'application/ld+json';
+        scriptEl.textContent = JSON.stringify([
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            '@id': `${CLIENT_CANONICAL_ORIGIN}/#organization`,
+            name: 'Loop & Learn',
+            url: `${CLIENT_CANONICAL_ORIGIN}/`,
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            '@id': `${CLIENT_CANONICAL_ORIGIN}/#website`,
+            url: `${CLIENT_CANONICAL_ORIGIN}/`,
+            name: 'Loop & Learn',
+            publisher: { '@id': `${CLIENT_CANONICAL_ORIGIN}/#organization` },
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            url: canonicalUrl,
+            name: meta.title,
+            description: meta.description,
+            isPartOf: { '@id': `${CLIENT_CANONICAL_ORIGIN}/#website` },
+          },
+        ]);
+        document.head.appendChild(scriptEl);
+      }
     } else {
       document
         .querySelectorAll('link[rel="canonical"]')
         .forEach((el) => el.remove());
+      document.getElementById('route-structured-data')?.remove();
       removeMeta('property', 'og:url');
       setMeta('name', 'robots', meta.robots ?? 'noindex, follow');
     }

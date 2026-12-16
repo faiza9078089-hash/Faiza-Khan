@@ -6,14 +6,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import {
-  INDEXABLE_CANONICAL_PATHS,
   normalizeCanonicalOrigin,
   resolveRoute,
   type ResolvedRoute,
   type RouteBlogSlug,
-  type RouteMeta,
   type RouteStitchId,
 } from './src/config/routes.ts';
+import {
+  buildRobotsTxt,
+  buildRouteJsonLd,
+  buildSitemapXml,
+  renderCrawlablePageShell,
+} from './src/config/seo.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -315,20 +319,26 @@ function getCanonicalOrigin(req: Request): string {
 
 function injectRouteHeadMeta(
   html: string,
-  meta: RouteMeta,
+  resolved: Extract<ResolvedRoute, { status: 200 | 404 | 410 }>,
   canonicalUrl?: string,
+  origin?: string,
   lcpPreload?: LcpPreloadSpec | null
 ): string {
+  const { meta } = resolved;
   const safeTitle = escapeHtml(meta.title);
   const safeDesc = escapeHtml(meta.description);
   const safeKeywords = escapeHtml(meta.keywords);
   const safeCanonical = canonicalUrl ? escapeHtml(canonicalUrl) : null;
 
-  // Strip any pre-existing canonical, og:url, or robots tags to guarantee zero duplicates
+  // Strip any pre-existing canonical, og:url, robots, or JSON-LD tags to guarantee zero duplicates
   let output = html
     .replace(/\s*<link\b[^>]*rel=["']canonical["'][^>]*\/?>/gi, '')
     .replace(/\s*<meta\b[^>]*property=["']og:url["'][^>]*\/?>/gi, '')
     .replace(/\s*<meta\b[^>]*name=["']robots["'][^>]*\/?>/gi, '')
+    .replace(
+      /\s*<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi,
+      ''
+    )
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
     .replace(
       /<meta\s+name="description"[\s\S]*?\/?>/i,
@@ -379,12 +389,29 @@ function injectRouteHeadMeta(
     );
   }
 
+  if (resolved.status === 200 && origin) {
+    const jsonLd = buildRouteJsonLd(resolved, origin);
+    if (jsonLd.length > 0) {
+      const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+      extraHeadTags.push(
+        `<script id="route-structured-data" type="application/ld+json">${safeJsonLd}</script>`
+      );
+    }
+  }
+
   if (extraHeadTags.length > 0) {
     output = output.replace(
       '</head>',
       `    ${extraHeadTags.join('\n    ')}\n  </head>`
     );
   }
+
+  // Provide semantic, non-JS crawlable HTML content inside #root (replaced cleanly by createRoot in browsers)
+  const crawlableShell = renderCrawlablePageShell(resolved);
+  output = output.replace(
+    /<div\s+id=["']root["']\s*><\/div>/i,
+    () => `<div id="root">${crawlableShell}</div>`
+  );
 
   return output;
 }
@@ -534,7 +561,11 @@ export async function createServerApp(options?: {
         res.redirect(301, '/');
         return;
       }
-      if (lower === '/404.html') {
+      if (
+        lower === '/404.html' ||
+        lower === '/robots.txt' ||
+        lower === '/sitemap.xml'
+      ) {
         next();
         return;
       }
@@ -553,41 +584,23 @@ export async function createServerApp(options?: {
     });
   }
 
-  // Serve robots.txt and sitemap.xml aligned with canonical HTTPS URLs
+  // Serve robots.txt and sitemap.xml dynamically aligned with canonical HTTPS URLs
   app.get('/robots.txt', (req: Request, res: Response) => {
     const origin = getCanonicalOrigin(req);
-    const body = [
-      'User-agent: *',
-      'Allow: /',
-      '',
-      `Sitemap: ${origin}/sitemap.xml`,
-      '',
-    ].join('\n');
     res
       .status(200)
       .set('Cache-Control', 'public, max-age=3600')
       .type('text/plain; charset=utf-8')
-      .send(body);
+      .send(buildRobotsTxt(origin));
   });
 
   app.get('/sitemap.xml', (req: Request, res: Response) => {
     const origin = getCanonicalOrigin(req);
-    const urls = INDEXABLE_CANONICAL_PATHS.map(
-      (p) =>
-        `  <url>\n    <loc>${escapeHtml(`${origin}${p}`)}</loc>\n  </url>`
-    ).join('\n');
-    const xml = [
-      '<?xml version="1.0" encoding="UTF-8"?>',
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-      urls,
-      '</urlset>',
-      '',
-    ].join('\n');
     res
       .status(200)
       .set('Cache-Control', 'public, max-age=3600')
       .type('application/xml; charset=utf-8')
-      .send(xml);
+      .send(buildSitemapXml(origin));
   });
 
   // Page router with real HTTP status codes (200, 301, 302, 404, 410)
@@ -667,12 +680,13 @@ export async function createServerApp(options?: {
         const canonicalUrl = `${origin}${resolved.canonicalPath}`;
         enrichedHtml = injectRouteHeadMeta(
           templateHtml,
-          resolved.meta,
+          resolved,
           canonicalUrl,
+          origin,
           getRouteLcpPreload(resolved)
         );
       } else {
-        enrichedHtml = injectRouteHeadMeta(templateHtml, resolved.meta);
+        enrichedHtml = injectRouteHeadMeta(templateHtml, resolved);
       }
 
       const finalHtml = vite

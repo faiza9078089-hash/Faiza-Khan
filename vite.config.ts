@@ -9,12 +9,12 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ and emits dist/404.html so static hosts
-      // return real HTTP 404 for unknown URLs while still resolving asset URLs.
+      // Copies src/assets into dist/, strips JSON-LD/canonical from 404.html,
+      // and emits sitemap.xml + robots.txt when a canonical origin env var is configured.
       {
         name: 'copy-unbundled-src-assets-and-404',
         apply: 'build',
-        closeBundle(error?: Error): void {
+        async closeBundle(error?: Error): Promise<void> {
           if (error) {
             return;
           }
@@ -35,6 +35,10 @@ export default defineConfig(() => {
               .replace(/\s*<meta\b[^>]*property=["']og:url["'][^>]*\/?>/gi, '')
               .replace(/\s*<meta\b[^>]*name=["']robots["'][^>]*\/?>/gi, '')
               .replace(
+                /\s*<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi,
+                ''
+              )
+              .replace(
                 /<title>[\s\S]*?<\/title>/i,
                 '<title>Page Not Found (404) — Loop &amp; Learn</title>'
               )
@@ -43,6 +47,34 @@ export default defineConfig(() => {
                 '    <meta name="robots" content="noindex, follow" />\n  </head>'
               );
             fs.writeFileSync(built404, notFoundHtml, 'utf-8');
+          }
+
+          const rawBuildOrigin =
+            process.env.SITE_URL ||
+            process.env.APP_URL ||
+            process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+            process.env.VERCEL_URL ||
+            '';
+          if (rawBuildOrigin && fs.existsSync(distDir)) {
+            const { normalizeCanonicalOrigin } = await import(
+              './src/config/routes.ts'
+            );
+            const { buildRobotsTxt, buildSitemapXml } = await import(
+              './src/config/seo.ts'
+            );
+            const origin = normalizeCanonicalOrigin(rawBuildOrigin);
+            if (origin) {
+              fs.writeFileSync(
+                path.join(distDir, 'sitemap.xml'),
+                buildSitemapXml(origin),
+                'utf-8'
+              );
+              fs.writeFileSync(
+                path.join(distDir, 'robots.txt'),
+                buildRobotsTxt(origin),
+                'utf-8'
+              );
+            }
           }
         },
       },
