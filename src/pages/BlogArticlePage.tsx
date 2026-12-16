@@ -2,10 +2,14 @@ import { ArrowLeft, ArrowRight, ChevronRight, Lightbulb } from 'lucide-react';
 import { BlogArticleVisual } from '../components/BlogIllustrations';
 import { PageView } from '../components/Navbar';
 import { StitchImage } from '../components/StitchImage';
-import { BLOG_ARTICLES, BlogArticle, BlogSlug } from '../data/blogData';
+import {
+  BLOG_ARTICLES,
+  BlogSlug,
+  getArticleBySlug,
+} from '../data/blogData';
 
 interface BlogArticlePageProps {
-  article: BlogArticle;
+  blogSlug: BlogSlug;
   onNavigate: (
     page: PageView,
     options?: { blogSlug?: BlogSlug; sectionId?: string }
@@ -13,9 +17,10 @@ interface BlogArticlePageProps {
 }
 
 export function BlogArticlePage({
-  article,
+  blogSlug,
   onNavigate,
 }: BlogArticlePageProps) {
+  const article = getArticleBySlug(blogSlug) ?? BLOG_ARTICLES[0];
   const relatedArticles = BLOG_ARTICLES.filter(
     (item) => item.slug !== article.slug
   );
@@ -85,6 +90,10 @@ export function BlogArticlePage({
               label={article.title}
               aspectClass="aspect-[16/9]"
               className="rounded-2xl"
+              priority
+              sizes="(max-width: 768px) 94vw, 860px"
+              width={1376}
+              height={768}
             />
           </div>
         </div>

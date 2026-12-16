@@ -41,7 +41,7 @@ export function BlogPage({ onNavigate }: BlogPageProps) {
       {/* Responsive 3-Column / 2-Column / 1-Column Blog Grid */}
       <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
-          {BLOG_ARTICLES.map((article) => (
+          {BLOG_ARTICLES.map((article, index) => (
             <article
               key={article.slug}
               className="group flex flex-col overflow-hidden rounded-2xl border border-[#51443D]/10 bg-white transition-transform duration-200 ease-out hover:-translate-y-1"
@@ -58,6 +58,10 @@ export function BlogPage({ onNavigate }: BlogPageProps) {
                   label={article.title}
                   aspectClass="aspect-[16/9]"
                   className="rounded-xl"
+                  priority={index === 0}
+                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 360px"
+                  width={1376}
+                  height={768}
                 />
               </a>
 

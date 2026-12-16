@@ -1,13 +1,14 @@
 import { ArrowRight } from 'lucide-react';
-import { StitchItem } from '../data/crochetData';
+import { StitchSummaryItem } from '../data/stitchSummaries';
 import { StitchImage } from './StitchImage';
 
 interface StitchCardProps {
-  stitch: StitchItem;
+  stitch: StitchSummaryItem;
   actionLabel?: string;
   showDifficulty?: boolean;
   href?: string;
-  onSelect: (stitchId: StitchItem['id']) => void;
+  priority?: boolean;
+  onSelect: (stitchId: StitchSummaryItem['id']) => void;
 }
 
 export function StitchCard({
@@ -15,8 +16,12 @@ export function StitchCard({
   actionLabel = 'Learn More',
   showDifficulty = false,
   href,
+  priority = false,
   onSelect,
 }: StitchCardProps) {
+  const cardSizes =
+    '(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 360px';
+
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#51443D]/10 bg-white transition-transform duration-200 ease-out hover:-translate-y-1">
       <div className="p-3 pb-0">
@@ -36,6 +41,10 @@ export function StitchCard({
               label={stitch.name}
               abbreviation={stitch.abbreviation}
               className="rounded-xl"
+              priority={priority}
+              sizes={cardSizes}
+              width={1200}
+              height={896}
             />
           </a>
         ) : (
@@ -45,6 +54,10 @@ export function StitchCard({
             label={stitch.name}
             abbreviation={stitch.abbreviation}
             className="rounded-xl"
+            priority={priority}
+            sizes={cardSizes}
+            width={1200}
+            height={896}
           />
         )}
       </div>

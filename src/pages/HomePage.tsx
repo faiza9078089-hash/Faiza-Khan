@@ -2,15 +2,16 @@ import { ArrowRight, BookOpen, Eye, Type } from 'lucide-react';
 import {
   HeroCrochetComposition,
   IntroCrochetIllustration,
-} from '../components/CrochetIllustrations';
+} from '../components/HomeIllustrations';
 import { PageView } from '../components/Navbar';
 import { StitchCard } from '../components/StitchCard';
-import { STITCHES, StitchId } from '../data/crochetData';
+import { RouteStitchId } from '../config/routes';
+import { STITCH_SUMMARIES } from '../data/stitchSummaries';
 
 interface HomePageProps {
   onNavigate: (
     page: PageView,
-    options?: { stitchId?: StitchId; sectionId?: string }
+    options?: { stitchId?: RouteStitchId; sectionId?: string }
   ) => void;
 }
 
@@ -23,7 +24,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
   };
 
   return (
-    <div className="animate-gentle-in">
+    <div>
       {/* Section 2: Hero Section */}
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
         <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
@@ -133,7 +134,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {STITCHES.map((stitch) => (
+          {STITCH_SUMMARIES.map((stitch) => (
             <StitchCard
               key={stitch.id}
               stitch={stitch}

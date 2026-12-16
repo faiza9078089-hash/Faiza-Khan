@@ -303,6 +303,10 @@ export function LearnCrochetPage({
                   label={activeStitch.name}
                   abbreviation={activeStitch.abbreviation}
                   className="rounded-xl"
+                  priority
+                  sizes="(max-width: 1024px) 90vw, 440px"
+                  width={1200}
+                  height={896}
                 />
                 <p className="mt-2.5 px-1 text-xs text-[#51443D]/75">
                   Finished look: {activeStitch.fabricFeel}

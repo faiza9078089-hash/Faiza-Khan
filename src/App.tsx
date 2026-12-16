@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import {
+  BLOG_SLUGS,
   GoneRouteEntry,
   normalizeCanonicalOrigin,
   PageView,
@@ -15,14 +16,30 @@ import {
   RouteMeta,
   RouteStitchId,
 } from './config/routes';
-import { BLOG_ARTICLES, getArticleBySlug } from './data/blogData';
-import { AboutPage } from './pages/AboutPage';
-import { BlogArticlePage } from './pages/BlogArticlePage';
-import { BlogPage } from './pages/BlogPage';
-import { GonePage } from './pages/GonePage';
 import { HomePage } from './pages/HomePage';
-import { LearnCrochetPage } from './pages/LearnCrochetPage';
-import { NotFoundPage } from './pages/NotFoundPage';
+
+const LearnCrochetPage = lazy(() =>
+  import('./pages/LearnCrochetPage').then((m) => ({
+    default: m.LearnCrochetPage,
+  }))
+);
+const BlogPage = lazy(() =>
+  import('./pages/BlogPage').then((m) => ({ default: m.BlogPage }))
+);
+const BlogArticlePage = lazy(() =>
+  import('./pages/BlogArticlePage').then((m) => ({
+    default: m.BlogArticlePage,
+  }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const GonePage = lazy(() =>
+  import('./pages/GonePage').then((m) => ({ default: m.GonePage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
 
 interface ActiveRouteState {
   status: 200 | 404 | 410;
@@ -54,7 +71,7 @@ function parseBrowserRoute(): ActiveRouteState {
         status: 200,
         page: finalResolved.page,
         stitchId: finalResolved.stitchId ?? 'ch',
-        blogSlug: finalResolved.blogSlug ?? BLOG_ARTICLES[0].slug,
+        blogSlug: finalResolved.blogSlug ?? BLOG_SLUGS[0],
         canonicalPath: finalResolved.canonicalPath,
         requestedPath: finalResolved.canonicalPath,
         meta: finalResolved.meta,
@@ -68,7 +85,7 @@ function parseBrowserRoute(): ActiveRouteState {
       status: 410,
       page: 'gone',
       stitchId: 'ch',
-      blogSlug: BLOG_ARTICLES[0].slug,
+      blogSlug: BLOG_SLUGS[0],
       canonicalPath: resolved.requestedPath,
       requestedPath: resolved.requestedPath,
       goneEntry: resolved.entry,
@@ -82,7 +99,7 @@ function parseBrowserRoute(): ActiveRouteState {
       status: 404,
       page: 'not-found',
       stitchId: 'ch',
-      blogSlug: BLOG_ARTICLES[0].slug,
+      blogSlug: BLOG_SLUGS[0],
       canonicalPath: resolved.requestedPath,
       requestedPath: resolved.requestedPath,
       meta: resolved.meta,
@@ -95,7 +112,7 @@ function parseBrowserRoute(): ActiveRouteState {
       status: 200,
       page: resolved.page,
       stitchId: resolved.stitchId ?? 'ch',
-      blogSlug: resolved.blogSlug ?? BLOG_ARTICLES[0].slug,
+      blogSlug: resolved.blogSlug ?? BLOG_SLUGS[0],
       canonicalPath: resolved.canonicalPath,
       requestedPath: resolved.canonicalPath,
       meta: resolved.meta,
@@ -110,7 +127,7 @@ function parseBrowserRoute(): ActiveRouteState {
       status: 200,
       page: 'home',
       stitchId: 'ch',
-      blogSlug: BLOG_ARTICLES[0].slug,
+      blogSlug: BLOG_SLUGS[0],
       canonicalPath: '/',
       requestedPath: '/',
       meta: fallback.meta,
@@ -122,7 +139,7 @@ function parseBrowserRoute(): ActiveRouteState {
     status: 404,
     page: 'not-found',
     stitchId: 'ch',
-    blogSlug: BLOG_ARTICLES[0].slug,
+    blogSlug: BLOG_SLUGS[0],
     canonicalPath: rawPathname,
     requestedPath: rawPathname,
     meta: {
@@ -153,7 +170,7 @@ function buildPageUrl(
     case 'blog':
       return `/blog${hash}`;
     case 'blog-article':
-      return `/blog/${options?.blogSlug ?? BLOG_ARTICLES[0].slug}${hash}`;
+      return `/blog/${options?.blogSlug ?? BLOG_SLUGS[0]}${hash}`;
     case 'about':
       return `/about${hash}`;
     case 'home':
@@ -209,7 +226,8 @@ export default function App() {
         status: 200,
         page: resolved.page,
         stitchId: options?.stitchId ?? resolved.stitchId ?? 'ch',
-        blogSlug: options?.blogSlug ?? resolved.blogSlug ?? BLOG_ARTICLES[0].slug,
+        blogSlug:
+          options?.blogSlug ?? resolved.blogSlug ?? BLOG_SLUGS[0],
         canonicalPath: resolved.canonicalPath,
         requestedPath: resolved.canonicalPath,
         meta: resolved.meta,
@@ -319,9 +337,6 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [routeState.page, routeState.stitchId, pendingSectionId]);
 
-  const activeArticle =
-    getArticleBySlug(routeState.blogSlug) ?? BLOG_ARTICLES[0];
-
   return (
     <div className="flex min-h-screen flex-col bg-[#FFF9F2] text-[#51443D]">
       <a
@@ -335,30 +350,46 @@ export default function App() {
 
       <main id="main-content" className="flex-1">
         {routeState.page === 'home' && <HomePage onNavigate={handleNavigate} />}
-        {routeState.page === 'learn' && (
-          <LearnCrochetPage
-            activeStitchId={routeState.stitchId}
-            onSelectStitch={handleSelectStitch}
-          />
-        )}
-        {routeState.page === 'blog' && <BlogPage onNavigate={handleNavigate} />}
-        {routeState.page === 'blog-article' && (
-          <BlogArticlePage
-            article={activeArticle}
-            onNavigate={handleNavigate}
-          />
-        )}
-        {routeState.page === 'about' && (
-          <AboutPage onNavigate={handleNavigate} />
-        )}
-        {routeState.page === 'gone' && routeState.goneEntry && (
-          <GonePage entry={routeState.goneEntry} onNavigate={handleNavigate} />
-        )}
-        {routeState.page === 'not-found' && (
-          <NotFoundPage
-            requestedPath={routeState.requestedPath}
-            onNavigate={handleNavigate}
-          />
+        {routeState.page !== 'home' && (
+          <Suspense
+            fallback={
+              <div
+                aria-busy="true"
+                className="mx-auto min-h-[65vh] max-w-6xl px-4 py-16 sm:px-6 lg:px-8"
+              />
+            }
+          >
+            {routeState.page === 'learn' && (
+              <LearnCrochetPage
+                activeStitchId={routeState.stitchId}
+                onSelectStitch={handleSelectStitch}
+              />
+            )}
+            {routeState.page === 'blog' && (
+              <BlogPage onNavigate={handleNavigate} />
+            )}
+            {routeState.page === 'blog-article' && (
+              <BlogArticlePage
+                blogSlug={routeState.blogSlug}
+                onNavigate={handleNavigate}
+              />
+            )}
+            {routeState.page === 'about' && (
+              <AboutPage onNavigate={handleNavigate} />
+            )}
+            {routeState.page === 'gone' && routeState.goneEntry && (
+              <GonePage
+                entry={routeState.goneEntry}
+                onNavigate={handleNavigate}
+              />
+            )}
+            {routeState.page === 'not-found' && (
+              <NotFoundPage
+                requestedPath={routeState.requestedPath}
+                onNavigate={handleNavigate}
+              />
+            )}
+          </Suspense>
         )}
       </main>
 

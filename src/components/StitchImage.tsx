@@ -7,6 +7,21 @@ interface StitchImageProps {
   abbreviation?: string;
   aspectClass?: string;
   className?: string;
+  priority?: boolean;
+  sizes?: string;
+  width?: number;
+  height?: number;
+}
+
+function getWebpSources(src: string): { webp640: string; webp1200: string } | null {
+  if (!src.startsWith('/src/assets/images/') || !src.endsWith('.jpg')) {
+    return null;
+  }
+  const base = src.slice(0, -4);
+  return {
+    webp640: `${base}-640w.webp`,
+    webp1200: `${base}.webp`,
+  };
 }
 
 export function StitchImage({
@@ -16,22 +31,45 @@ export function StitchImage({
   abbreviation,
   aspectClass = 'aspect-[4/3]',
   className = '',
+  priority = false,
+  sizes = '(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 400px',
+  width,
+  height,
 }: StitchImageProps) {
   const [hasError, setHasError] = useState(false);
+
+  const isWide = aspectClass.includes('16/9');
+  const resolvedWidth = width ?? (isWide ? 1376 : 1200);
+  const resolvedHeight = height ?? (isWide ? 768 : 896);
+  const webp = getWebpSources(src);
 
   return (
     <div
       className={`relative overflow-hidden bg-[#F4EDE4] ${aspectClass} ${className}`}
     >
       {!hasError ? (
-        <img
-          src={src}
-          alt={alt}
-          referrerPolicy="no-referrer"
-          loading="lazy"
-          onError={() => setHasError(true)}
-          className="h-full w-full object-cover transition-transform duration-300 ease-out"
-        />
+        <picture>
+          {webp && (
+            <source
+              type="image/webp"
+              srcSet={`${webp.webp640} 640w, ${webp.webp1200} 1200w`}
+              sizes={sizes}
+            />
+          )}
+          <img
+            src={src}
+            alt={alt}
+            width={resolvedWidth}
+            height={resolvedHeight}
+            sizes={sizes}
+            referrerPolicy="no-referrer"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'auto'}
+            decoding={priority ? 'sync' : 'async'}
+            onError={() => setHasError(true)}
+            className="h-full w-full object-cover transition-transform duration-300 ease-out"
+          />
+        </picture>
       ) : (
         <div
           role="img"

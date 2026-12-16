@@ -4,11 +4,15 @@ import type { Express, NextFunction, Request, Response } from 'express';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
 import {
   INDEXABLE_CANONICAL_PATHS,
   normalizeCanonicalOrigin,
   resolveRoute,
+  type ResolvedRoute,
+  type RouteBlogSlug,
   type RouteMeta,
+  type RouteStitchId,
 } from './src/config/routes.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -16,6 +20,263 @@ const __dirname = path.dirname(__filename);
 
 const STATIC_ASSET_EXT_RE =
   /\.(?:js|mjs|cjs|ts|tsx|css|map|json|jpg|jpeg|png|gif|webp|avif|svg|ico|woff|woff2|ttf|eot|txt|xml)$/i;
+
+const COMPRESSIBLE_CONTENT_TYPE_RE =
+  /^(?:text\/|application\/(?:javascript|ecmascript|json|xml|xhtml\+xml)|image\/svg\+xml)/i;
+
+const STITCH_IMAGE_BASES: Record<RouteStitchId, string> = {
+  ch: '/src/assets/images/stitch_chain_single_1797388890766',
+  'sl-st': '/src/assets/images/stitch_slip_stitch_v3_1797392638435',
+  sc: '/src/assets/images/stitch_single_crochet_1797388385119',
+  hdc: '/src/assets/images/stitch_half_double_crochet_v3_1797392638929',
+  dc: '/src/assets/images/stitch_double_crochet_1797388387412',
+  tr: '/src/assets/images/stitch_treble_crochet_1797388387232',
+};
+
+const BLOG_IMAGE_BASES: Record<RouteBlogSlug, string> = {
+  'beginners-guide-to-crochet':
+    '/src/assets/images/blog_beginners_guide_1797393453520',
+  'understanding-crochet-stitches':
+    '/src/assets/images/blog_stitch_anatomy_1797393452703',
+  'common-crochet-mistakes':
+    '/src/assets/images/blog_common_mistakes_1797393454540',
+};
+
+interface LcpPreloadSpec {
+  basePath: string;
+  sizes: string;
+}
+
+function getRouteLcpPreload(resolved: ResolvedRoute): LcpPreloadSpec | null {
+  if (resolved.status !== 200) return null;
+  switch (resolved.page) {
+    case 'home':
+      return {
+        basePath: '/src/assets/images/hero_crochet_studio_1797388868871',
+        sizes: '(max-width: 1024px) 92vw, 560px',
+      };
+    case 'learn':
+      return {
+        basePath: STITCH_IMAGE_BASES[resolved.stitchId ?? 'ch'],
+        sizes: '(max-width: 1024px) 90vw, 440px',
+      };
+    case 'blog':
+      return {
+        basePath: BLOG_IMAGE_BASES['beginners-guide-to-crochet'],
+        sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 360px',
+      };
+    case 'blog-article':
+      return {
+        basePath:
+          BLOG_IMAGE_BASES[
+            resolved.blogSlug ?? 'beginners-guide-to-crochet'
+          ],
+        sizes: '(max-width: 768px) 94vw, 860px',
+      };
+    default:
+      return null;
+  }
+}
+
+function createCompressionMiddleware(): express.RequestHandler {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (req.method !== 'GET') {
+      next();
+      return;
+    }
+
+    const acceptEncoding = String(req.headers['accept-encoding'] ?? '');
+    const encoding: 'br' | 'gzip' | null = /\bbr\b/i.test(acceptEncoding)
+      ? 'br'
+      : /\bgzip\b/i.test(acceptEncoding)
+        ? 'gzip'
+        : null;
+
+    if (!encoding) {
+      next();
+      return;
+    }
+
+    const origWrite = res.write.bind(res);
+    const origEnd = res.end.bind(res);
+    const origWriteHead = res.writeHead.bind(res);
+
+    let decided = false;
+    let shouldCompress = false;
+    let ending = false;
+    let compressor: zlib.BrotliCompress | zlib.Gzip | null = null;
+
+    const initCompression = (firstChunkLen: number): boolean => {
+      if (decided) return shouldCompress;
+      decided = true;
+
+      if (res.statusCode === 204 || res.statusCode === 304) {
+        return false;
+      }
+      if (res.getHeader('Content-Encoding')) {
+        return false;
+      }
+
+      const contentType = String(res.getHeader('Content-Type') ?? '');
+      if (!COMPRESSIBLE_CONTENT_TYPE_RE.test(contentType)) {
+        return false;
+      }
+
+      const declaredLength = Number(res.getHeader('Content-Length') ?? 0);
+      if (
+        (declaredLength > 0 && declaredLength < 512) ||
+        (firstChunkLen > 0 && firstChunkLen < 512 && declaredLength === 0 && ending)
+      ) {
+        return false;
+      }
+
+      res.removeHeader('Content-Length');
+      res.setHeader('Content-Encoding', encoding);
+      res.vary('Accept-Encoding');
+
+      compressor =
+        encoding === 'br'
+          ? zlib.createBrotliCompress({
+              params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 },
+            })
+          : zlib.createGzip({ level: 6 });
+
+      compressor.on('data', (chunk: Buffer) => {
+        if (!origWrite(chunk) && compressor) {
+          compressor.pause();
+          const sock = res.socket;
+          if (sock) {
+            sock.once('drain', () => compressor?.resume());
+          } else {
+            compressor.resume();
+          }
+        }
+      });
+
+      compressor.on('drain', () => {
+        res.emit('drain');
+      });
+
+      compressor.on('end', () => {
+        if (!res.writableEnded) {
+          origEnd();
+        }
+      });
+
+      compressor.on('error', () => {
+        if (!res.writableEnded) {
+          origEnd();
+        }
+      });
+
+      res.once('close', () => {
+        compressor?.destroy();
+      });
+
+      shouldCompress = true;
+      return true;
+    };
+
+    res.writeHead = ((
+      statusCode: number,
+      reasonOrHeaders?: string | Record<string, string | number | readonly string[]>,
+      maybeHeaders?: Record<string, string | number | readonly string[]>
+    ): Response => {
+      const headersArg =
+        typeof reasonOrHeaders === 'object' && reasonOrHeaders !== null
+          ? reasonOrHeaders
+          : maybeHeaders;
+      if (headersArg) {
+        for (const [k, v] of Object.entries(headersArg)) {
+          res.setHeader(k, v as string | number | readonly string[]);
+        }
+      }
+      res.statusCode = statusCode;
+      initCompression(0);
+      if (typeof reasonOrHeaders === 'string') {
+        return origWriteHead(statusCode, reasonOrHeaders);
+      }
+      return origWriteHead(statusCode);
+    }) as Response['writeHead'];
+
+    res.write = ((
+      chunk: unknown,
+      encodingOrCb?: BufferEncoding | ((error?: Error | null) => void),
+      cb?: (error?: Error | null) => void
+    ): boolean => {
+      const len =
+        typeof chunk === 'string'
+          ? Buffer.byteLength(chunk)
+          : Buffer.isBuffer(chunk)
+            ? chunk.length
+            : 0;
+
+      if (initCompression(len) && compressor) {
+        if (typeof encodingOrCb === 'function') {
+          return compressor.write(chunk, encodingOrCb);
+        }
+        return compressor.write(
+          chunk,
+          encodingOrCb as BufferEncoding,
+          cb as (error?: Error | null) => void
+        );
+      }
+
+      if (typeof encodingOrCb === 'function') {
+        return origWrite(chunk, encodingOrCb);
+      }
+      return origWrite(chunk, encodingOrCb as BufferEncoding, cb);
+    }) as Response['write'];
+
+    res.end = ((
+      chunk?: unknown,
+      encodingOrCb?: BufferEncoding | (() => void),
+      cb?: () => void
+    ): Response => {
+      ending = true;
+      const hasChunk =
+        chunk !== undefined && chunk !== null && typeof chunk !== 'function';
+      const len =
+        typeof chunk === 'string'
+          ? Buffer.byteLength(chunk)
+          : Buffer.isBuffer(chunk)
+            ? chunk.length
+            : 0;
+
+      if (initCompression(len) && compressor) {
+        if (hasChunk) {
+          if (typeof encodingOrCb === 'string') {
+            compressor.write(chunk, encodingOrCb);
+          } else {
+            compressor.write(chunk);
+          }
+        }
+        if (typeof chunk === 'function') {
+          compressor.once('end', chunk as () => void);
+        } else if (typeof encodingOrCb === 'function') {
+          compressor.once('end', encodingOrCb);
+        } else if (typeof cb === 'function') {
+          compressor.once('end', cb);
+        }
+        compressor.end();
+        return res;
+      }
+
+      if (typeof chunk === 'function') {
+        return origEnd(chunk as () => void);
+      }
+      if (typeof encodingOrCb === 'function') {
+        return origEnd(chunk, encodingOrCb);
+      }
+      if (hasChunk) {
+        return origEnd(chunk, encodingOrCb as BufferEncoding, cb);
+      }
+      return origEnd();
+    }) as Response['end'];
+
+    next();
+  };
+}
 
 function escapeHtml(value: string): string {
   return value
@@ -55,7 +316,8 @@ function getCanonicalOrigin(req: Request): string {
 function injectRouteHeadMeta(
   html: string,
   meta: RouteMeta,
-  canonicalUrl?: string
+  canonicalUrl?: string,
+  lcpPreload?: LcpPreloadSpec | null
 ): string {
   const safeTitle = escapeHtml(meta.title);
   const safeDesc = escapeHtml(meta.description);
@@ -106,6 +368,14 @@ function injectRouteHeadMeta(
     extraHeadTags.push(`<link rel="canonical" href="${safeCanonical}" />`);
     extraHeadTags.push(
       `<meta property="og:url" content="${safeCanonical}" />`
+    );
+  }
+
+  if (lcpPreload) {
+    const safeBase = escapeHtml(lcpPreload.basePath);
+    const safeSizes = escapeHtml(lcpPreload.sizes);
+    extraHeadTags.push(
+      `<link rel="preload" as="image" type="image/webp" imagesrcset="${safeBase}-640w.webp 640w, ${safeBase}.webp 1200w" imagesizes="${safeSizes}" fetchpriority="high" />`
     );
   }
 
@@ -218,6 +488,7 @@ export async function createServerApp(options?: {
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
+  app.use(createCompressionMiddleware());
 
   const distDir = path.resolve(__dirname, 'dist');
   const rootIndexPath = isProd
@@ -232,6 +503,10 @@ export async function createServerApp(options?: {
     | undefined;
 
   if (!isProd) {
+    app.use('/src/assets/images', (_req, res, next) => {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      next();
+    });
     const { createServer } = await import('vite');
     vite = await createServer({
       server: { middlewareMode: true },
@@ -242,6 +517,16 @@ export async function createServerApp(options?: {
     const staticMiddleware = express.static(distDir, {
       index: false,
       redirect: false,
+      setHeaders: (res, filePath) => {
+        if (
+          filePath.includes(`${path.sep}assets${path.sep}`) ||
+          /\.(?:webp|jpg|jpeg|png|woff2)$/i.test(filePath)
+        ) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else {
+          res.setHeader('Cache-Control', 'public, max-age=86400');
+        }
+      },
     });
     app.use((req: Request, res: Response, next: NextFunction) => {
       const lower = (req.path || '/').toLowerCase();
@@ -278,7 +563,11 @@ export async function createServerApp(options?: {
       `Sitemap: ${origin}/sitemap.xml`,
       '',
     ].join('\n');
-    res.status(200).type('text/plain; charset=utf-8').send(body);
+    res
+      .status(200)
+      .set('Cache-Control', 'public, max-age=3600')
+      .type('text/plain; charset=utf-8')
+      .send(body);
   });
 
   app.get('/sitemap.xml', (req: Request, res: Response) => {
@@ -294,7 +583,11 @@ export async function createServerApp(options?: {
       '</urlset>',
       '',
     ].join('\n');
-    res.status(200).type('application/xml; charset=utf-8').send(xml);
+    res
+      .status(200)
+      .set('Cache-Control', 'public, max-age=3600')
+      .type('application/xml; charset=utf-8')
+      .send(xml);
   });
 
   // Page router with real HTTP status codes (200, 301, 302, 404, 410)
@@ -375,7 +668,8 @@ export async function createServerApp(options?: {
         enrichedHtml = injectRouteHeadMeta(
           templateHtml,
           resolved.meta,
-          canonicalUrl
+          canonicalUrl,
+          getRouteLcpPreload(resolved)
         );
       } else {
         enrichedHtml = injectRouteHeadMeta(templateHtml, resolved.meta);
@@ -413,6 +707,7 @@ export async function createServerApp(options?: {
         .status(200)
         .set({
           'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'public, max-age=0, must-revalidate',
         })
         .send(finalHtml);
     } catch (err) {
