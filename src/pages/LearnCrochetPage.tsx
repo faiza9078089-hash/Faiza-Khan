@@ -108,12 +108,46 @@ export function LearnCrochetPage({
               for single crochet—so instructions stay neat and easy to follow.
               Start with Stitch 1 and work your way up at your own pace.
             </p>
+
+            {/* Quick Section Anchor Links */}
+            <nav
+              aria-label="Quick section links"
+              className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-[#51443D]"
+            >
+              <a
+                href="#stitch-library"
+                className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+              >
+                Stitch Library
+              </a>
+              <a
+                href="#stitch-detail"
+                className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+              >
+                Step-by-Step Tutorial
+              </a>
+              <a
+                href="#us-uk-terms"
+                className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+              >
+                US vs. UK Terms
+              </a>
+              <a
+                href="#abbreviations"
+                className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+              >
+                Abbreviations Cheat Sheet
+              </a>
+            </nav>
           </div>
         </div>
       </section>
 
       {/* Stitch Library Grid */}
-      <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 lg:px-8">
+      <section
+        id="stitch-library"
+        className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-12 sm:px-6 lg:px-8"
+      >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="font-display text-2xl text-[#51443D] sm:text-3xl">
@@ -502,24 +536,28 @@ export function LearnCrochetPage({
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
             ) : (
-              <button
-                type="button"
-                onClick={() => {
+              <a
+                href="#abbreviations"
+                onClick={(e) => {
+                  e.preventDefault();
                   const el = document.getElementById('abbreviations');
                   if (el) el.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-5 py-2.5 text-sm font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] cursor-pointer"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-5 py-2.5 text-sm font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E]"
               >
                 <span>Explore Abbreviations Cheat Sheet</span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </button>
+              </a>
             )}
           </div>
         </div>
       </section>
 
       {/* US vs UK Terminology Accuracy Note */}
-      <section className="mx-auto mt-12 max-w-6xl px-4 sm:px-6 lg:px-8">
+      <section
+        id="us-uk-terms"
+        className="mx-auto mt-12 max-w-6xl scroll-mt-20 px-4 sm:px-6 lg:px-8"
+      >
         <div className="rounded-3xl border border-[#51443D]/10 bg-[#DCD4EF]/35 p-6 sm:p-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">

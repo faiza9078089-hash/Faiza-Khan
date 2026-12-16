@@ -10,7 +10,10 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
   return (
     <div className="animate-gentle-in">
       {/* Intro Story */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+      <section
+        id="our-story"
+        className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20"
+      >
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-6">
             <p className="text-sm font-semibold text-[#7A5450]">
@@ -30,6 +33,23 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               easier to understand and help beginners feel confident enough to
               pick up a hook and start creating.
             </p>
+            <nav
+              aria-label="About page sections"
+              className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-[#51443D]"
+            >
+              <a
+                href="#our-approach"
+                className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+              >
+                How we teach
+              </a>
+              <a
+                href="#encouragement"
+                className="underline decoration-[#E8B7B2] decoration-2 underline-offset-4 hover:text-[#7A5450]"
+              >
+                Start creating
+              </a>
+            </nav>
           </div>
 
           <div className="lg:col-span-6">
@@ -39,7 +59,10 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       </section>
 
       {/* Why We Built It */}
-      <section className="border-y border-[#51443D]/10 bg-white py-16 sm:py-20">
+      <section
+        id="our-approach"
+        className="scroll-mt-20 border-y border-[#51443D]/10 bg-white py-16 sm:py-20"
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <h2 className="font-display text-3xl text-[#51443D] sm:text-4xl">
@@ -89,7 +112,10 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       </section>
 
       {/* Encouragement Banner */}
-      <section className="bg-[#B9C7B0]/25 py-16 sm:py-20">
+      <section
+        id="encouragement"
+        className="scroll-mt-20 bg-[#B9C7B0]/25 py-16 sm:py-20"
+      >
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
           <h2 className="font-display text-3xl text-[#51443D] sm:text-4xl">
             Don&apos;t worry, you&apos;ve got this!
@@ -100,23 +126,27 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
             what your hands can make.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => onNavigate('learn')}
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-6 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] cursor-pointer"
+            <a
+              href="/learn"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('learn');
+              }}
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-6 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E]"
             >
               <span>Explore the Stitch Guide</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onNavigate('learn', { sectionId: 'abbreviations' })
-              }
-              className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[#51443D]/25 bg-white px-6 py-3 text-base font-semibold text-[#51443D] transition-colors hover:bg-[#FFF9F2] cursor-pointer"
+            </a>
+            <a
+              href="/learn#abbreviations"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('learn', { sectionId: 'abbreviations' });
+              }}
+              className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[#51443D]/25 bg-white px-6 py-3 text-base font-semibold text-[#51443D] transition-colors hover:bg-[#FFF9F2]"
             >
               View Abbreviations Cheat Sheet
-            </button>
+            </a>
           </div>
         </div>
       </section>

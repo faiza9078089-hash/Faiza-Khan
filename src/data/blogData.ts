@@ -41,6 +41,18 @@ export interface ArticleSeoKeywords {
   additionalKeyword: string;
 }
 
+export interface ArticleFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface ArticleFaqSection {
+  id: string;
+  heading: string;
+  intro: string;
+  items: ArticleFaqItem[];
+}
+
 export interface BlogArticle {
   slug: BlogSlug;
   url: `/blog/${BlogSlug}`;
@@ -54,6 +66,7 @@ export interface BlogArticle {
   coverImage: string;
   coverAlt: string;
   sections: ArticleSection[];
+  faqSection: ArticleFaqSection;
 }
 
 export const BLOG_ARTICLES: BlogArticle[] = [
@@ -64,7 +77,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     category: 'Getting Started',
     readingTime: '9 min read',
     metaDescription:
-      'Learn how to crochet for beginners: essential tools, yarn weights, hook grips, slip knots, chains, basic stitches, and abbreviations.',
+      "A complete beginner's guide to crochet covering tools, yarn weights, hook grips, slip knots, chains, basic stitches, and practice tips.",
     seoKeywords: {
       mainKeywords: ['crochet for beginners', 'how to crochet'],
       additionalKeyword: 'learn to crochet',
@@ -315,6 +328,34 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         ],
       },
     ],
+    faqSection: {
+      id: 'faq',
+      heading: 'Frequently Asked Questions: Learning How to Crochet',
+      intro:
+        'Quick, direct answers to the questions new crocheters ask most before picking up their first hook.',
+      items: [
+        {
+          question: 'What is the easiest yarn and hook size for crochet beginners?',
+          answer:
+            'A smooth, light-colored Category 4 (Medium / Worsted weight) cotton or acrylic yarn paired with a 5.0 mm (US H-8) hook is the easiest combination for beginners. Light colors let you see every V-shaped loop clearly while smooth yarn glides without splitting.',
+        },
+        {
+          question: 'Is crochet easier to learn than knitting?',
+          answer:
+            'Many beginners find crochet slightly easier at the start because you only work with one hook and one active loop at a time. If you make a mistake, it is simple to pull back a few stitches without losing an entire row of live loops.',
+        },
+        {
+          question: 'Which crochet stitch should a complete beginner learn first?',
+          answer:
+            'Start by learning how to tie a slip knot and make a Chain Stitch (ch). Once you can keep your chain loops even, move directly to Single Crochet (sc), then Half Double Crochet (hdc), and Double Crochet (dc).',
+        },
+        {
+          question: 'How long does it take to learn the basics of crochet?',
+          answer:
+            'Most beginners can learn to hold a hook, make a starting chain, and practice single crochet rows within 30 to 60 minutes. Practicing 15 minutes a day for one week is usually enough to finish your first simple square coaster or scarf.',
+        },
+      ],
+    },
   },
   {
     slug: 'understanding-crochet-stitches',
@@ -536,6 +577,34 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         ],
       },
     ],
+    faqSection: {
+      id: 'faq',
+      heading: 'Questions and Answers About Crochet Stitches',
+      intro:
+        'Clear answers about stitch anatomy, turning chains, stitch height, and US vs. UK crochet terms.',
+      items: [
+        {
+          question: 'What is the difference between US and UK crochet stitch names?',
+          answer:
+            'US and UK crochet patterns use the exact same stitch names for different stitch heights. A US Single Crochet (sc) is called a Double Crochet (dc) in UK terms, and a US Double Crochet (dc) is called a UK Treble Crochet (tr). Always check which terminology a pattern uses before beginning.',
+        },
+        {
+          question: 'Where do I insert my hook for a standard crochet stitch?',
+          answer:
+            'Unless a pattern asks for Front Loop Only (FLO) or Back Loop Only (BLO), always insert your hook underneath both strands of the top "V" of the stitch from the previous row.',
+        },
+        {
+          question: 'Why do patterns tell me to chain 1, 2, or 3 at the start of a row?',
+          answer:
+            'Those extra chains are called a turning chain. They raise your hook up to the height of the stitch you are about to crochet so your row edges stay flat instead of pulling tightly downward.',
+        },
+        {
+          question: 'Which basic stitch grows a crochet project the fastest?',
+          answer:
+            'Among the six foundational stitches, Double Crochet (dc) and Treble Crochet (tr) build height the fastest because each stitch is two to three times taller than a Single Crochet (sc), creating lighter and more flexible fabric.',
+        },
+      ],
+    },
   },
   {
     slug: 'common-crochet-mistakes',
@@ -757,6 +826,34 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         ],
       },
     ],
+    faqSection: {
+      id: 'faq',
+      heading: 'Frequently Asked Questions: Fixing Crochet Mistakes',
+      intro:
+        'Fast answers for the most frustrating beginner crochet troubleshooting moments.',
+      items: [
+        {
+          question: 'Why does my crochet rectangle keep getting narrower on every row?',
+          answer:
+            'Your project narrows when you accidentally skip the first or last stitch of a row. The final stitch often tilts downward at the corner, so clipping a locking stitch marker into both the first and last stitch of every row keeps your edges completely straight.',
+        },
+        {
+          question: 'Why are the edges of my crochet piece flaring out wider?',
+          answer:
+            'Flaring edges happen when you accidentally add extra stitches—usually by crocheting into both the last stitch and the turning chain at the end of a row, or placing two stitches into one corner loop. Count your top V-loops at the end of every row to catch extras early.',
+        },
+        {
+          question: 'How do I fix a tight foundation chain that curls up?',
+          answer:
+            'Make your starting foundation chain using a crochet hook that is 0.5 mm to 1.0 mm larger than the hook you plan to use for Row 1. This naturally gives your chain loops breathing room so your bottom edge lies flat.',
+        },
+        {
+          question: 'Can you fix a crochet mistake without starting the whole project over?',
+          answer:
+            'Yes! Simply take your hook out of the working loop, gently pull the yarn to unravel ("frog") back only to the row where the mistake happened, insert your hook back into that open loop, and continue crocheting from there.',
+        },
+      ],
+    },
   },
 ];
 

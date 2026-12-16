@@ -41,22 +41,28 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => onNavigate('learn', { stitchId: 'ch' })}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-6 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] whitespace-nowrap shrink-0 cursor-pointer"
+              <a
+                href="/learn"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('learn', { stitchId: 'ch' });
+                }}
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-6 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] whitespace-nowrap shrink-0"
               >
                 <span>Start Learning</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+              </a>
 
-              <button
-                type="button"
-                onClick={scrollToBasics}
-                className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[#51443D]/25 bg-white px-6 py-3 text-base font-semibold text-[#51443D] transition-colors hover:border-[#51443D]/50 hover:bg-[#F7EFE7] whitespace-nowrap shrink-0 cursor-pointer"
+              <a
+                href="#basics-grid"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToBasics();
+                }}
+                className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[#51443D]/25 bg-white px-6 py-3 text-base font-semibold text-[#51443D] transition-colors hover:border-[#51443D]/50 hover:bg-[#F7EFE7] whitespace-nowrap shrink-0"
               >
                 Explore the Stitches
-              </button>
+              </a>
             </div>
           </div>
 
@@ -67,7 +73,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* Section 3: Introduction */}
-      <section className="border-y border-[#51443D]/10 bg-[#DCD4EF]/35 py-16 sm:py-20">
+      <section
+        id="what-is-crochet"
+        className="scroll-mt-20 border-y border-[#51443D]/10 bg-[#DCD4EF]/35 py-16 sm:py-20"
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-6">
@@ -91,14 +100,17 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </p>
 
               <div className="mt-7">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('learn')}
-                  className="inline-flex min-h-[44px] items-center gap-2 font-semibold text-[#51443D] underline decoration-[#E8B7B2] decoration-2 underline-offset-8 transition-colors hover:text-[#7A5450] cursor-pointer"
+                <a
+                  href="/learn"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('learn');
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-2 font-semibold text-[#51443D] underline decoration-[#E8B7B2] decoration-2 underline-offset-8 transition-colors hover:text-[#7A5450]"
                 >
                   <span>Visit the Crochet Stitch Guide</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -108,7 +120,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       {/* Section 4: Start With the Basics */}
       <section
         id="basics-grid"
-        className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+        className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
       >
         <div className="max-w-2xl">
           <h2 className="font-display text-3xl leading-tight text-[#51443D] sm:text-4xl">
@@ -135,7 +147,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* Section 5: How It Works */}
-      <section className="border-t border-[#51443D]/10 bg-white py-16 sm:py-20">
+      <section
+        id="how-it-works"
+        className="scroll-mt-20 border-t border-[#51443D]/10 bg-white py-16 sm:py-20"
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <h2 className="font-display text-3xl leading-tight text-[#51443D] sm:text-4xl">
@@ -202,14 +217,17 @@ export function HomePage({ onNavigate }: HomePageProps) {
             loop counts.
           </p>
           <div className="mt-8">
-            <button
-              type="button"
-              onClick={() => onNavigate('learn', { stitchId: 'ch' })}
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-7 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] whitespace-nowrap cursor-pointer"
+            <a
+              href="/learn"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('learn', { stitchId: 'ch' });
+              }}
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-7 py-3 text-base font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] whitespace-nowrap"
             >
               <span>Let&apos;s Get Started</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </a>
           </div>
         </div>
       </section>

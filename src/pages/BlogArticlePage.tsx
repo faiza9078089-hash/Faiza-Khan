@@ -92,7 +92,7 @@ export function BlogArticlePage({
 
       {/* Comfortable Reading Width Body */}
       <div className="mx-auto max-w-3xl px-4 pt-12 sm:px-6">
-        <div className="mb-8">
+        <div className="mb-6">
           <a
             href="/blog"
             onClick={(e) => handleLinkClick(e, 'blog')}
@@ -102,6 +102,36 @@ export function BlogArticlePage({
             <span>Back to Blog</span>
           </a>
         </div>
+
+        {/* In-Article Anchor Links */}
+        <nav
+          aria-label="Article table of contents"
+          className="mb-10 rounded-2xl border border-[#51443D]/10 bg-white p-5 sm:p-6"
+        >
+          <p className="text-xs font-bold text-[#7A5450]">
+            In this article
+          </p>
+          <ul className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+            {article.sections.map((section) => (
+              <li key={`toc-${section.id}`}>
+                <a
+                  href={`#${section.id}`}
+                  className="text-sm font-semibold text-[#51443D]/85 underline decoration-[#E8B7B2] decoration-1 underline-offset-4 transition-colors hover:text-[#51443D] hover:decoration-2"
+                >
+                  {section.heading}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a
+                href={`#${article.faqSection.id}`}
+                className="text-sm font-semibold text-[#51443D] underline decoration-[#E8B7B2] decoration-1 underline-offset-4 transition-colors hover:text-[#7A5450] hover:decoration-2"
+              >
+                {article.faqSection.heading}
+              </a>
+            </li>
+          </ul>
+        </nav>
 
         <div className="space-y-11">
           {article.sections.map((section) => (
@@ -252,9 +282,37 @@ export function BlogArticlePage({
               )}
             </section>
           ))}
+          {/* Question-and-Answer H2 Section for SEO & GEO */}
+          <section
+            id={article.faqSection.id}
+            className="scroll-mt-24 rounded-3xl border border-[#51443D]/12 bg-[#DCD4EF]/30 p-6 sm:p-8"
+          >
+            <h2 className="font-display text-2xl leading-snug text-[#51443D] sm:text-3xl">
+              {article.faqSection.heading}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#51443D]/80 sm:text-base">
+              {article.faqSection.intro}
+            </p>
+
+            <div className="mt-6 space-y-4">
+              {article.faqSection.items.map((faq) => (
+                <div
+                  key={faq.question}
+                  className="rounded-2xl border border-[#51443D]/10 bg-white p-5"
+                >
+                  <h3 className="font-display text-xl leading-snug text-[#51443D]">
+                    {faq.question}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#51443D]/85 sm:text-base">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
 
-        {/* Unboxed Topic Keywords & Article Structured Data */}
+        {/* Unboxed Topic Keywords & Article + FAQ Structured Data */}
         <div className="mt-10 border-t border-[#51443D]/10 pt-5 text-xs text-[#51443D]/70">
           <span className="font-semibold text-[#51443D]">Focus topics: </span>
           {[
@@ -271,20 +329,34 @@ export function BlogArticlePage({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'Article',
-              headline: article.title,
-              description: article.metaDescription,
-              keywords: [
-                ...article.seoKeywords.mainKeywords,
-                article.seoKeywords.additionalKeyword,
-              ].join(', '),
-              publisher: {
-                '@type': 'Organization',
-                name: 'Loop & Learn',
+            __html: JSON.stringify([
+              {
+                '@context': 'https://schema.org',
+                '@type': 'Article',
+                headline: article.title,
+                description: article.metaDescription,
+                keywords: [
+                  ...article.seoKeywords.mainKeywords,
+                  article.seoKeywords.additionalKeyword,
+                ].join(', '),
+                publisher: {
+                  '@type': 'Organization',
+                  name: 'Loop & Learn',
+                },
               },
-            }),
+              {
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: article.faqSection.items.map((faq) => ({
+                  '@type': 'Question',
+                  name: faq.question,
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: faq.answer,
+                  },
+                })),
+              },
+            ]),
           }}
         />
 

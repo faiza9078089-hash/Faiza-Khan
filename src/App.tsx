@@ -25,7 +25,8 @@ interface RouteState {
 }
 
 function parseLocation(): RouteState {
-  const rawPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  const rawPath =
+    window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
   const hash = window.location.hash ? window.location.hash.slice(1) : null;
 
   if (rawPath === '/blog') {
@@ -53,7 +54,7 @@ function parseLocation(): RouteState {
     };
   }
 
-  if (rawPath === '/learn') {
+  if (rawPath === '/learn' || rawPath === '/learn-crochet') {
     return {
       page: 'learn',
       blogSlug: BLOG_ARTICLES[0].slug,
@@ -96,6 +97,15 @@ function buildUrl(
   }
 }
 
+const PAGE_SUMMARIES: Record<Exclude<PageView, 'blog-article'>, string> = {
+  home: 'Start learning crochet from your first loop. Explore six essential US stitches, beginner guides, and step-by-step tutorials on Loop & Learn.',
+  learn:
+    'Master six basic US crochet stitches—ch, sl st, sc, hdc, dc, and tr—with clear photos, arrow step diagrams, and an abbreviations cheat sheet.',
+  blog: 'Read the Loop & Learn Blog for beginner crochet guides, stitch anatomy lessons, and step-by-step fixes for common beginner mistakes.',
+  about:
+    'Learn why Loop & Learn was created to teach crochet in plain, encouraging language with accurate stitch visuals and US terminology.',
+};
+
 export default function App() {
   const initialRoute = parseLocation();
   const [currentPage, setCurrentPage] = useState<PageView>(initialRoute.page);
@@ -106,6 +116,15 @@ export default function App() {
   const [pendingSectionId, setPendingSectionId] = useState<string | null>(
     initialRoute.sectionId
   );
+
+  // Normalize any non-canonical URL (e.g. trailing slash, uppercase, or legacy path) to a clean URL
+  useEffect(() => {
+    const cleanPath = buildUrl(currentPage, { blogSlug: activeBlogSlug });
+    if (window.location.pathname !== cleanPath || window.location.search) {
+      const hash = window.location.hash || '';
+      window.history.replaceState({}, '', `${cleanPath}${hash}`);
+    }
+  }, [currentPage, activeBlogSlug]);
 
   const handleNavigate = (
     page: PageView,
@@ -156,15 +175,13 @@ export default function App() {
   // Update browser tab title, SEO meta tags, and canonical URL per route
   useEffect(() => {
     let title = "Loop & Learn — A Beginner's Guide to Crochet";
-    let description =
-      'Learn how to crochet step by step with Loop & Learn. Explore basic crochet stitches, abbreviations, and beginner guides.';
+    let description = PAGE_SUMMARIES.home;
     let keywords =
       'crochet for beginners, how to crochet, basic crochet stitches, learn to crochet, crochet abbreviations';
 
     if (currentPage === 'blog') {
       title = 'The Loop & Learn Blog — Crochet Guides & Tips';
-      description =
-        'Read beginner-friendly crochet guides covering how to crochet, basic stitch anatomy, and common crochet mistakes to fix.';
+      description = PAGE_SUMMARIES.blog;
       keywords =
         'crochet for beginners, how to crochet, basic crochet stitches, common crochet mistakes, learn to crochet';
     } else if (currentPage === 'blog-article') {
@@ -179,14 +196,12 @@ export default function App() {
       }
     } else if (currentPage === 'learn') {
       title = 'The Crochet Stitch Guide — Basic Stitches & Abbreviations';
-      description =
-        'Step-by-step tutorials for basic crochet stitches (ch, sl st, sc, hdc, dc, tr) plus a searchable crochet abbreviations cheat sheet.';
+      description = PAGE_SUMMARIES.learn;
       keywords =
         'basic crochet stitches, crochet stitches, crochet abbreviations, single crochet, double crochet, half double crochet';
     } else if (currentPage === 'about') {
       title = 'About Loop & Learn — Beginner Crochet Education';
-      description =
-        'Discover how Loop & Learn makes learning crochet approachable with clear visuals, plain language, and US terminology.';
+      description = PAGE_SUMMARIES.about;
       keywords =
         'learn to crochet, crochet for beginners, beginner crochet guide';
     }
@@ -203,7 +218,8 @@ export default function App() {
       el.setAttribute('content', content);
     };
 
-    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+    const cleanPath = buildUrl(currentPage, { blogSlug: activeBlogSlug });
+    const canonicalUrl = `${window.location.origin}${cleanPath}`;
     let canonicalEl = document.querySelector('link[rel="canonical"]');
     if (!canonicalEl) {
       canonicalEl = document.createElement('link');
