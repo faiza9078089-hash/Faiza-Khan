@@ -5,86 +5,150 @@
 
 import { useEffect, useState } from 'react';
 import { Footer } from './components/Footer';
-import { Navbar, PageView } from './components/Navbar';
+import { Navbar } from './components/Navbar';
 import {
-  BLOG_ARTICLES,
-  BlogSlug,
-  getArticleBySlug,
-} from './data/blogData';
-import { StitchId } from './data/crochetData';
+  GoneRouteEntry,
+  PageView,
+  resolveRoute,
+  RouteBlogSlug,
+  RouteMeta,
+  RouteStitchId,
+} from './config/routes';
+import { BLOG_ARTICLES, getArticleBySlug } from './data/blogData';
 import { AboutPage } from './pages/AboutPage';
 import { BlogArticlePage } from './pages/BlogArticlePage';
 import { BlogPage } from './pages/BlogPage';
+import { GonePage } from './pages/GonePage';
 import { HomePage } from './pages/HomePage';
 import { LearnCrochetPage } from './pages/LearnCrochetPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
-interface RouteState {
+interface ActiveRouteState {
+  status: 200 | 404 | 410;
   page: PageView;
-  blogSlug: BlogSlug;
+  stitchId: RouteStitchId;
+  blogSlug: RouteBlogSlug;
+  canonicalPath: string;
+  requestedPath: string;
+  goneEntry?: GoneRouteEntry;
+  meta: RouteMeta;
   sectionId: string | null;
 }
 
-function parseLocation(): RouteState {
-  const rawPath =
-    window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-  const hash = window.location.hash ? window.location.hash.slice(1) : null;
+function parseBrowserRoute(): ActiveRouteState {
+  const rawPathname = window.location.pathname || '/';
+  const rawHash = window.location.hash ? window.location.hash.slice(1) : null;
+  const resolved = resolveRoute(rawPathname);
 
-  if (rawPath === '/blog') {
-    return {
-      page: 'blog',
-      blogSlug: BLOG_ARTICLES[0].slug,
-      sectionId: hash,
-    };
-  }
+  if (resolved.status === 301 || resolved.status === 302) {
+    const [targetPath, targetHash] = resolved.location.split('#');
+    const finalResolved = resolveRoute(targetPath || '/');
+    const cleanTargetUrl = targetHash
+      ? `${targetPath}#${targetHash}`
+      : resolved.location;
+    window.history.replaceState({}, '', cleanTargetUrl);
 
-  if (rawPath.startsWith('/blog/')) {
-    const slug = rawPath.slice('/blog/'.length);
-    const matched = getArticleBySlug(slug);
-    if (matched) {
+    if (finalResolved.status === 200) {
       return {
-        page: 'blog-article',
-        blogSlug: matched.slug,
-        sectionId: hash,
+        status: 200,
+        page: finalResolved.page,
+        stitchId: finalResolved.stitchId ?? 'ch',
+        blogSlug: finalResolved.blogSlug ?? BLOG_ARTICLES[0].slug,
+        canonicalPath: finalResolved.canonicalPath,
+        requestedPath: finalResolved.canonicalPath,
+        meta: finalResolved.meta,
+        sectionId: targetHash || rawHash,
       };
     }
+  }
+
+  if (resolved.status === 410) {
     return {
-      page: 'blog',
+      status: 410,
+      page: 'gone',
+      stitchId: 'ch',
       blogSlug: BLOG_ARTICLES[0].slug,
+      canonicalPath: resolved.requestedPath,
+      requestedPath: resolved.requestedPath,
+      goneEntry: resolved.entry,
+      meta: resolved.meta,
       sectionId: null,
     };
   }
 
-  if (rawPath === '/learn' || rawPath === '/learn-crochet') {
+  if (resolved.status === 404) {
     return {
-      page: 'learn',
+      status: 404,
+      page: 'not-found',
+      stitchId: 'ch',
       blogSlug: BLOG_ARTICLES[0].slug,
-      sectionId: hash,
+      canonicalPath: resolved.requestedPath,
+      requestedPath: resolved.requestedPath,
+      meta: resolved.meta,
+      sectionId: null,
     };
   }
 
-  if (rawPath === '/about') {
+  if (resolved.status === 200) {
     return {
-      page: 'about',
+      status: 200,
+      page: resolved.page,
+      stitchId: resolved.stitchId ?? 'ch',
+      blogSlug: resolved.blogSlug ?? BLOG_ARTICLES[0].slug,
+      canonicalPath: resolved.canonicalPath,
+      requestedPath: resolved.canonicalPath,
+      meta: resolved.meta,
+      sectionId: rawHash,
+    };
+  }
+
+  // Fallback safeguard (unreachable for valid ResolvedRoute variants)
+  const fallback = resolveRoute('/');
+  if (fallback.status === 200) {
+    return {
+      status: 200,
+      page: 'home',
+      stitchId: 'ch',
       blogSlug: BLOG_ARTICLES[0].slug,
-      sectionId: hash,
+      canonicalPath: '/',
+      requestedPath: '/',
+      meta: fallback.meta,
+      sectionId: rawHash,
     };
   }
 
   return {
-    page: 'home',
+    status: 404,
+    page: 'not-found',
+    stitchId: 'ch',
     blogSlug: BLOG_ARTICLES[0].slug,
-    sectionId: hash,
+    canonicalPath: rawPathname,
+    requestedPath: rawPathname,
+    meta: {
+      title: 'Page Not Found (404) — Loop & Learn',
+      description:
+        "Oops! This stitch doesn't exist. Return to the Loop & Learn homepage, stitch guide, or beginner crochet blog.",
+      keywords: 'loop and learn, 404 page not found',
+      robots: 'noindex, follow',
+    },
+    sectionId: null,
   };
 }
 
-function buildUrl(
+function buildPageUrl(
   page: PageView,
-  options?: { blogSlug?: BlogSlug; sectionId?: string }
+  options?: {
+    stitchId?: RouteStitchId;
+    blogSlug?: RouteBlogSlug;
+    sectionId?: string;
+  }
 ): string {
   const hash = options?.sectionId ? `#${options.sectionId}` : '';
   switch (page) {
     case 'learn':
-      return `/learn${hash}`;
+      return options?.stitchId
+        ? `/learn/${options.stitchId}${hash}`
+        : `/learn${hash}`;
     case 'blog':
       return `/blog${hash}`;
     case 'blog-article':
@@ -97,52 +161,39 @@ function buildUrl(
   }
 }
 
-const PAGE_SUMMARIES: Record<Exclude<PageView, 'blog-article'>, string> = {
-  home: 'Start learning crochet from your first loop. Explore six essential US stitches, beginner guides, and step-by-step tutorials on Loop & Learn.',
-  learn:
-    'Master six basic US crochet stitches—ch, sl st, sc, hdc, dc, and tr—with clear photos, arrow step diagrams, and an abbreviations cheat sheet.',
-  blog: 'Read the Loop & Learn Blog for beginner crochet guides, stitch anatomy lessons, and step-by-step fixes for common beginner mistakes.',
-  about:
-    'Learn why Loop & Learn was created to teach crochet in plain, encouraging language with accurate stitch visuals and US terminology.',
-};
-
 export default function App() {
-  const initialRoute = parseLocation();
-  const [currentPage, setCurrentPage] = useState<PageView>(initialRoute.page);
-  const [activeBlogSlug, setActiveBlogSlug] = useState<BlogSlug>(
-    initialRoute.blogSlug
+  const [routeState, setRouteState] = useState<ActiveRouteState>(() =>
+    parseBrowserRoute()
   );
-  const [activeStitchId, setActiveStitchId] = useState<StitchId>('ch');
   const [pendingSectionId, setPendingSectionId] = useState<string | null>(
-    initialRoute.sectionId
+    () => parseBrowserRoute().sectionId
   );
-
-  // Normalize any non-canonical URL (e.g. trailing slash, uppercase, or legacy path) to a clean URL
-  useEffect(() => {
-    const cleanPath = buildUrl(currentPage, { blogSlug: activeBlogSlug });
-    if (window.location.pathname !== cleanPath || window.location.search) {
-      const hash = window.location.hash || '';
-      window.history.replaceState({}, '', `${cleanPath}${hash}`);
-    }
-  }, [currentPage, activeBlogSlug]);
 
   const handleNavigate = (
     page: PageView,
-    options?: { stitchId?: StitchId; blogSlug?: BlogSlug; sectionId?: string }
-  ) => {
-    const targetSlug = options?.blogSlug ?? activeBlogSlug;
-    setCurrentPage(page);
-    if (options?.blogSlug) {
-      setActiveBlogSlug(options.blogSlug);
+    options?: {
+      stitchId?: RouteStitchId;
+      blogSlug?: RouteBlogSlug;
+      sectionId?: string;
     }
-    if (options?.stitchId) {
-      setActiveStitchId(options.stitchId);
+  ) => {
+    const nextUrl = buildPageUrl(page, options);
+    const [nextPath] = nextUrl.split('#');
+    const resolved = resolveRoute(nextPath || '/');
+
+    if (resolved.status === 200) {
+      setRouteState({
+        status: 200,
+        page: resolved.page,
+        stitchId: options?.stitchId ?? resolved.stitchId ?? 'ch',
+        blogSlug: options?.blogSlug ?? resolved.blogSlug ?? BLOG_ARTICLES[0].slug,
+        canonicalPath: resolved.canonicalPath,
+        requestedPath: resolved.canonicalPath,
+        meta: resolved.meta,
+        sectionId: options?.sectionId ?? null,
+      });
     }
 
-    const nextUrl = buildUrl(page, {
-      blogSlug: targetSlug,
-      sectionId: options?.sectionId,
-    });
     const currentFullUrl = `${window.location.pathname}${window.location.hash}`;
     if (currentFullUrl !== nextUrl) {
       window.history.pushState({}, '', nextUrl);
@@ -156,12 +207,15 @@ export default function App() {
     }
   };
 
+  const handleSelectStitch = (stitchId: RouteStitchId) => {
+    handleNavigate('learn', { stitchId });
+  };
+
   // Handle browser Back/Forward navigation
   useEffect(() => {
     const handlePopState = () => {
-      const next = parseLocation();
-      setCurrentPage(next.page);
-      setActiveBlogSlug(next.blogSlug);
+      const next = parseBrowserRoute();
+      setRouteState(next);
       setPendingSectionId(next.sectionId);
       if (!next.sectionId) {
         window.scrollTo({ top: 0, behavior: 'auto' });
@@ -172,43 +226,16 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Update browser tab title, SEO meta tags, and canonical URL per route
+  // Update browser tab title, SEO meta tags, robots directives, and canonical URL per route
   useEffect(() => {
-    let title = "Loop & Learn — A Beginner's Guide to Crochet";
-    let description = PAGE_SUMMARIES.home;
-    let keywords =
-      'crochet for beginners, how to crochet, basic crochet stitches, learn to crochet, crochet abbreviations';
+    const { meta, status, canonicalPath } = routeState;
+    document.title = meta.title;
 
-    if (currentPage === 'blog') {
-      title = 'The Loop & Learn Blog — Crochet Guides & Tips';
-      description = PAGE_SUMMARIES.blog;
-      keywords =
-        'crochet for beginners, how to crochet, basic crochet stitches, common crochet mistakes, learn to crochet';
-    } else if (currentPage === 'blog-article') {
-      const article = getArticleBySlug(activeBlogSlug);
-      if (article) {
-        title = `${article.title} — Loop & Learn`;
-        description = article.metaDescription;
-        keywords = [
-          ...article.seoKeywords.mainKeywords,
-          article.seoKeywords.additionalKeyword,
-        ].join(', ');
-      }
-    } else if (currentPage === 'learn') {
-      title = 'The Crochet Stitch Guide — Basic Stitches & Abbreviations';
-      description = PAGE_SUMMARIES.learn;
-      keywords =
-        'basic crochet stitches, crochet stitches, crochet abbreviations, single crochet, double crochet, half double crochet';
-    } else if (currentPage === 'about') {
-      title = 'About Loop & Learn — Beginner Crochet Education';
-      description = PAGE_SUMMARIES.about;
-      keywords =
-        'learn to crochet, crochet for beginners, beginner crochet guide';
-    }
-
-    document.title = title;
-
-    const setMeta = (attr: 'name' | 'property', key: string, content: string) => {
+    const setMeta = (
+      attr: 'name' | 'property',
+      key: string,
+      content: string
+    ) => {
       let el = document.querySelector(`meta[${attr}="${key}"]`);
       if (!el) {
         el = document.createElement('meta');
@@ -218,24 +245,36 @@ export default function App() {
       el.setAttribute('content', content);
     };
 
-    const cleanPath = buildUrl(currentPage, { blogSlug: activeBlogSlug });
-    const canonicalUrl = `${window.location.origin}${cleanPath}`;
-    let canonicalEl = document.querySelector('link[rel="canonical"]');
-    if (!canonicalEl) {
-      canonicalEl = document.createElement('link');
-      canonicalEl.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonicalEl);
-    }
-    canonicalEl.setAttribute('href', canonicalUrl);
+    const removeMeta = (attr: 'name' | 'property', key: string) => {
+      const el = document.querySelector(`meta[${attr}="${key}"]`);
+      if (el) el.remove();
+    };
 
-    setMeta('name', 'description', description);
-    setMeta('name', 'keywords', keywords);
-    setMeta('property', 'og:title', title);
-    setMeta('property', 'og:description', description);
-    setMeta('property', 'og:url', canonicalUrl);
-    setMeta('name', 'twitter:title', title);
-    setMeta('name', 'twitter:description', description);
-  }, [currentPage, activeBlogSlug]);
+    setMeta('name', 'description', meta.description);
+    setMeta('name', 'keywords', meta.keywords);
+    setMeta('property', 'og:title', meta.title);
+    setMeta('property', 'og:description', meta.description);
+    setMeta('name', 'twitter:title', meta.title);
+    setMeta('name', 'twitter:description', meta.description);
+
+    if (status === 200) {
+      const canonicalUrl = `${window.location.origin}${canonicalPath}`;
+      let canonicalEl = document.querySelector('link[rel="canonical"]');
+      if (!canonicalEl) {
+        canonicalEl = document.createElement('link');
+        canonicalEl.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonicalEl);
+      }
+      canonicalEl.setAttribute('href', canonicalUrl);
+      setMeta('property', 'og:url', canonicalUrl);
+      removeMeta('name', 'robots');
+    } else {
+      const canonicalEl = document.querySelector('link[rel="canonical"]');
+      if (canonicalEl) canonicalEl.remove();
+      removeMeta('property', 'og:url');
+      setMeta('name', 'robots', meta.robots ?? 'noindex, follow');
+    }
+  }, [routeState]);
 
   // Smooth scroll to anchor sections when requested
   useEffect(() => {
@@ -249,10 +288,10 @@ export default function App() {
     }, 60);
 
     return () => window.clearTimeout(timer);
-  }, [currentPage, pendingSectionId]);
+  }, [routeState.page, routeState.stitchId, pendingSectionId]);
 
   const activeArticle =
-    getArticleBySlug(activeBlogSlug) ?? BLOG_ARTICLES[0];
+    getArticleBySlug(routeState.blogSlug) ?? BLOG_ARTICLES[0];
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FFF9F2] text-[#51443D]">
@@ -263,24 +302,35 @@ export default function App() {
         Skip to main content
       </a>
 
-      <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
+      <Navbar currentPage={routeState.page} onNavigate={handleNavigate} />
 
       <main id="main-content" className="flex-1">
-        {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
-        {currentPage === 'learn' && (
+        {routeState.page === 'home' && <HomePage onNavigate={handleNavigate} />}
+        {routeState.page === 'learn' && (
           <LearnCrochetPage
-            activeStitchId={activeStitchId}
-            onSelectStitch={setActiveStitchId}
+            activeStitchId={routeState.stitchId}
+            onSelectStitch={handleSelectStitch}
           />
         )}
-        {currentPage === 'blog' && <BlogPage onNavigate={handleNavigate} />}
-        {currentPage === 'blog-article' && (
+        {routeState.page === 'blog' && <BlogPage onNavigate={handleNavigate} />}
+        {routeState.page === 'blog-article' && (
           <BlogArticlePage
             article={activeArticle}
             onNavigate={handleNavigate}
           />
         )}
-        {currentPage === 'about' && <AboutPage onNavigate={handleNavigate} />}
+        {routeState.page === 'about' && (
+          <AboutPage onNavigate={handleNavigate} />
+        )}
+        {routeState.page === 'gone' && routeState.goneEntry && (
+          <GonePage entry={routeState.goneEntry} onNavigate={handleNavigate} />
+        )}
+        {routeState.page === 'not-found' && (
+          <NotFoundPage
+            requestedPath={routeState.requestedPath}
+            onNavigate={handleNavigate}
+          />
+        )}
       </main>
 
       <Footer onNavigate={handleNavigate} />

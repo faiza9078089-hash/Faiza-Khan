@@ -42,7 +42,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
-                href="/learn"
+                href="/learn/ch"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate('learn', { stitchId: 'ch' });
@@ -138,6 +138,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               key={stitch.id}
               stitch={stitch}
               actionLabel="Learn More"
+              href={`/learn/${stitch.id}`}
               onSelect={(stitchId) =>
                 onNavigate('learn', { stitchId, sectionId: 'stitch-detail' })
               }
@@ -218,7 +219,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </p>
           <div className="mt-8">
             <a
-              href="/learn"
+              href="/learn/ch"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('learn', { stitchId: 'ch' });

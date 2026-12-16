@@ -9,11 +9,10 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies src/assets into dist/ and emits dist/404.html so static hosts
+      // return real HTTP 404 for unknown URLs while still resolving asset URLs.
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'copy-unbundled-src-assets-and-404',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
@@ -24,6 +23,22 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+
+          const builtIndex = path.join(distDir, 'index.html');
+          const built404 = path.join(distDir, '404.html');
+          if (fs.existsSync(builtIndex)) {
+            const indexHtml = fs.readFileSync(builtIndex, 'utf-8');
+            const notFoundHtml = indexHtml
+              .replace(
+                /<title>[\s\S]*?<\/title>/i,
+                '<title>Page Not Found (404) — Loop &amp; Learn</title>'
+              )
+              .replace(
+                '</head>',
+                '    <meta name="robots" content="noindex, follow" />\n  </head>'
+              );
+            fs.writeFileSync(built404, notFoundHtml, 'utf-8');
           }
         },
       },

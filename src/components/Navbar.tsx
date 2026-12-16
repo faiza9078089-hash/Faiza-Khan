@@ -1,8 +1,9 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
+import { PageView } from '../config/routes';
 import { BlogSlug } from '../data/blogData';
 
-export type PageView = 'home' | 'learn' | 'blog' | 'blog-article' | 'about';
+export type { PageView };
 
 interface NavbarProps {
   currentPage: PageView;

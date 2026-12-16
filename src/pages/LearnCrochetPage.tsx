@@ -207,6 +207,7 @@ export function LearnCrochetPage({
               stitch={stitch}
               actionLabel="View Tutorial"
               showDifficulty
+              href={`/learn/${stitch.id}`}
               onSelect={handleOpenStitchTutorial}
             />
           ))}
@@ -510,31 +511,37 @@ export function LearnCrochetPage({
           {/* Previous / Next Stitch Navigation */}
           <div className="mt-8 flex flex-col justify-between gap-3 border-t border-[#51443D]/10 pt-6 sm:flex-row sm:items-center">
             {prevStitch ? (
-              <button
-                type="button"
-                onClick={() => handleOpenStitchTutorial(prevStitch.id)}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#51443D]/20 bg-[#FFF9F2] px-4 py-2.5 text-sm font-semibold text-[#51443D] transition-colors hover:bg-[#F3E9DF] cursor-pointer"
+              <a
+                href={`/learn/${prevStitch.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleOpenStitchTutorial(prevStitch.id);
+                }}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#51443D]/20 bg-[#FFF9F2] px-4 py-2.5 text-sm font-semibold text-[#51443D] transition-colors hover:bg-[#F3E9DF]"
               >
                 <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
                   Previous: {prevStitch.name} ({prevStitch.abbreviation})
                 </span>
-              </button>
+              </a>
             ) : (
               <div />
             )}
 
             {nextStitch ? (
-              <button
-                type="button"
-                onClick={() => handleOpenStitchTutorial(nextStitch.id)}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-5 py-2.5 text-sm font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E] cursor-pointer"
+              <a
+                href={`/learn/${nextStitch.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleOpenStitchTutorial(nextStitch.id);
+                }}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#51443D] px-5 py-2.5 text-sm font-semibold text-[#FFF9F2] transition-colors hover:bg-[#3F342E]"
               >
                 <span>
                   Next: {nextStitch.name} ({nextStitch.abbreviation})
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </button>
+              </a>
             ) : (
               <a
                 href="#abbreviations"

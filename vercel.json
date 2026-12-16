@@ -1,7 +1,63 @@
 {
-  "rewrites": [
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/home", "destination": "/", "statusCode": 301 },
+    { "source": "/learn-crochet", "destination": "/learn", "statusCode": 301 },
+    { "source": "/stitches", "destination": "/learn", "statusCode": 301 },
+    { "source": "/stitch-guide", "destination": "/learn", "statusCode": 301 },
+    { "source": "/abbreviations", "destination": "/learn#abbreviations", "statusCode": 301 },
+    { "source": "/cheat-sheet", "destination": "/learn#abbreviations", "statusCode": 301 },
+    { "source": "/about-us", "destination": "/about", "statusCode": 301 },
+    { "source": "/articles", "destination": "/blog", "statusCode": 301 },
+    { "source": "/guides", "destination": "/blog", "statusCode": 301 },
     {
-      "source": "/((?!src/assets/|assets/|favicon\\.ico).*)",
+      "source": "/blog/beginner-crochet-guide",
+      "destination": "/blog/beginners-guide-to-crochet",
+      "statusCode": 301
+    },
+    { "source": "/learn/chain", "destination": "/learn/ch", "statusCode": 301 },
+    { "source": "/learn/slip-stitch", "destination": "/learn/sl-st", "statusCode": 301 },
+    { "source": "/learn/single-crochet", "destination": "/learn/sc", "statusCode": 301 },
+    { "source": "/learn/half-double-crochet", "destination": "/learn/hdc", "statusCode": 301 },
+    { "source": "/learn/double-crochet", "destination": "/learn/dc", "statusCode": 301 },
+    { "source": "/learn/treble-crochet", "destination": "/learn/tr", "statusCode": 301 },
+    {
+      "source": "/featured-guide",
+      "destination": "/blog/beginners-guide-to-crochet",
+      "statusCode": 302
+    },
+    {
+      "source": "/seasonal-tips",
+      "destination": "/blog/common-crochet-mistakes",
+      "statusCode": 302
+    },
+    {
+      "source": "/stitch-of-the-week",
+      "destination": "/learn/hdc",
+      "statusCode": 302
+    }
+  ],
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/learn", "destination": "/index.html" },
+    { "source": "/learn/ch", "destination": "/index.html" },
+    { "source": "/learn/sl-st", "destination": "/index.html" },
+    { "source": "/learn/sc", "destination": "/index.html" },
+    { "source": "/learn/hdc", "destination": "/index.html" },
+    { "source": "/learn/dc", "destination": "/index.html" },
+    { "source": "/learn/tr", "destination": "/index.html" },
+    { "source": "/blog", "destination": "/index.html" },
+    {
+      "source": "/blog/beginners-guide-to-crochet",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/understanding-crochet-stitches",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/blog/common-crochet-mistakes",
       "destination": "/index.html"
     }
   ]
